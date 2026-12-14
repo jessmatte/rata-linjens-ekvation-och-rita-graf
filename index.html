@@ -1,0 +1,2846 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Räta linjens ekvation: y = kx + m</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    }
+    .math-expr, .math-expr * {
+      font-family: 'Times New Roman', Times, Georgia, serif;
+    }
+    .math-expr {
+      font-size: 1.14em;
+      letter-spacing: 0.01em;
+    }
+    .math-var {
+      font-family: 'Times New Roman', Times, Georgia, serif;
+      font-style: italic;
+    }
+    .math-text {
+      font-family: 'Times New Roman', Times, Georgia, serif;
+    }
+    .math-leading-minus {
+      display: inline-block;
+      transform: translateY(0.055em);
+      margin-right: 0;
+    }
+    .math-unary-minus {
+      display: inline-block;
+      margin-right: 0;
+    }
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      line-height: 1.05;
+      margin: 0 3px;
+    }
+    .frac-num {
+      padding: 0 5px 2px 5px;
+      border-bottom: 1.8px solid currentColor;
+      text-align: center;
+      min-width: 18px;
+    }
+    .frac-den {
+      padding: 2px 5px 0 5px;
+      text-align: center;
+      min-width: 18px;
+    }
+    .frac-lg .frac-num {
+      padding: 0 8px 3px 8px;
+      border-bottom-width: 2.5px;
+      min-width: 26px;
+    }
+    .frac-lg .frac-den {
+      padding: 3px 8px 0 8px;
+      min-width: 26px;
+    }
+    .frac-sm .frac-num {
+      padding: 0 4px 1px 4px;
+      border-bottom-width: 1.4px;
+      min-width: 14px;
+      font-size: 0.88em;
+    }
+    .frac-sm .frac-den {
+      padding: 1px 4px 0 4px;
+      min-width: 14px;
+      font-size: 0.88em;
+    }
+    canvas {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 select-none">
+
+  <!-- COMPACT 50PX SINGLE-ROW HEADER -->
+  <header class="h-[50px] shrink-0 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-3 sm:px-4 flex items-center justify-between gap-2 z-30 relative">
+    <div class="flex items-center gap-2.5 min-w-0 shrink-0">
+      <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs shadow-sm shrink-0">
+        <i class="fa-solid fa-chart-line"></i>
+      </div>
+      <h1 class="text-sm sm:text-base font-bold tracking-tight truncate hidden md:block">
+        Räta linjens ekvation: <span class="math-expr text-indigo-600 dark:text-indigo-400 tabular"><span class="math-var">y</span> = <span class="math-var">kx</span> + <span class="math-var">m</span></span>
+      </h1>
+    </div>
+
+    <!-- Concise Pill-Shaped Phase Navigation Tabs -->
+    <nav id="tab-bar" class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto py-0.5 px-1" aria-label="Faser"></nav>
+
+    <!-- Formelblad Pull-Down & Theme Toggle -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="rules-toggle-btn" type="button" aria-expanded="false" class="h-8 px-2.5 sm:px-3 rounded-full border border-indigo-200 dark:border-indigo-800 bg-indigo-50/80 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 text-xs font-semibold flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-book-open text-[11px]"></i>
+        <span>Formelblad</span>
+        <i id="rules-chevron" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-150"></i>
+      </button>
+      <button id="theme-toggle" type="button" title="Byt färgtema" class="w-8 h-8 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 text-xs transition">
+        <i id="theme-icon" class="fa-solid fa-moon"></i>
+      </button>
+    </div>
+
+    <!-- FLOATING PULL-DOWN FORMELBLAD PANEL -->
+    <div id="rules-panel" class="hidden absolute right-3 sm:right-4 top-[54px] w-[calc(100vw-24px)] max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl p-4 z-40">
+      <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-100 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-indigo-600 text-white">Formelblad</span>
+          <span class="text-xs font-bold text-slate-800 dark:text-slate-100">Räta linjens ekvation</span>
+        </div>
+        <button id="rules-close-btn" type="button" class="w-6 h-6 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-2.5 text-xs sm:text-sm">
+        <div class="rounded-xl bg-indigo-50/70 dark:bg-indigo-950/50 border border-indigo-200/70 dark:border-indigo-800/60 p-3 flex items-center justify-between">
+          <span class="font-semibold text-slate-700 dark:text-slate-200">Allmän formel</span>
+          <span class="math-expr text-base sm:text-lg font-bold text-indigo-700 dark:text-indigo-300 tabular"><span class="math-var">y</span> = <span class="math-var">kx</span> + <span class="math-var">m</span></span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 p-2.5">
+            <div class="font-bold text-amber-600 dark:text-amber-400">Lutning / Riktningskoefficient <span class="math-expr"><span class="math-var">k</span></span></div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+              Koefficienten framför <span class="math-expr"><span class="math-var font-semibold">x</span></span>. Beräknas med
+              <span class="math-expr font-semibold tabular inline-flex items-center gap-1"><span class="math-var">k</span> = <span class="frac frac-sm"><span class="frac-num">Δ<span class="math-var">y</span></span><span class="frac-den">Δ<span class="math-var">x</span></span></span></span>
+              i enklaste bråkform.
+            </p>
+          </div>
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 p-2.5">
+            <div class="font-bold text-emerald-600 dark:text-emerald-400">Konstantterm <span class="math-expr"><span class="math-var">m</span></span></div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+              Skärningspunkten med <span class="math-expr"><span class="math-var">y</span></span>-axeln i punkten <span class="math-expr font-semibold tabular">(0, <span class="math-var">m</span>)</span>.
+            </p>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 p-2.5 text-xs text-slate-600 dark:text-slate-300 tabular flex flex-col gap-1.5">
+          <div class="font-semibold text-slate-800 dark:text-slate-100">Viktiga skrivsätt:</div>
+          <div>• <span class="math-expr font-semibold text-indigo-600 dark:text-indigo-400"><span class="math-var">x</span></span> betyder <span class="math-expr font-semibold">1<span class="math-var">x</span></span> (<span class="math-expr font-semibold"><span class="math-var">k</span> = 1</span>) och <span class="math-expr font-semibold text-indigo-600 dark:text-indigo-400">−<span class="math-var">x</span></span> betyder <span class="math-expr font-semibold">−1<span class="math-var">x</span></span> (<span class="math-expr font-semibold"><span class="math-var">k</span> = −1</span>).</div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span>•</span>
+            <span class="math-expr font-semibold text-indigo-600 dark:text-indigo-400 inline-flex items-center"><span class="frac frac-sm"><span class="frac-num math-var">x</span><span class="frac-den">2</span></span></span>
+            <span>betyder</span>
+            <span class="math-expr font-semibold inline-flex items-center"><span class="frac frac-sm"><span class="frac-num">1</span><span class="frac-den">2</span></span><span class="math-var">x</span></span>
+            <span>(<span class="math-expr font-semibold inline-flex items-center"><span class="math-var">k</span> = <span class="frac frac-sm"><span class="frac-num">1</span><span class="frac-den">2</span></span></span>)</span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span>•</span>
+            <span class="math-expr font-semibold text-indigo-600 dark:text-indigo-400 inline-flex items-center"><span class="math-var">y</span> = 4 − <span class="frac frac-sm"><span class="frac-num">3<span class="math-var">x</span></span><span class="frac-den">2</span></span></span>
+            <span>→</span>
+            <span class="math-expr font-semibold inline-flex items-center"><span class="math-var">k</span> = −<span class="frac frac-sm"><span class="frac-num">3</span><span class="frac-den">2</span></span></span>,
+            <span class="math-expr font-semibold"><span class="math-var">m</span> = 4</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT WORKSPACE (CENTERED max-w-[1200px] h-[660px]) -->
+  <main class="flex-1 min-h-0 p-3 sm:p-4 flex items-center justify-center overflow-hidden">
+
+    <!-- ==================== PRACTICE VIEW (FAS 0 TO 4) ==================== -->
+    <section id="view-practice" class="w-full max-w-[1200px] h-full max-h-[660px] grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
+
+      <!-- Left Visual Panel (7 cols) -->
+      <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col min-h-0 overflow-hidden">
+        <div class="px-4 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="visual-panel-badge" class="px-2 py-0.5 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 shrink-0">Begrepp</span>
+            <h2 id="visual-panel-title" class="text-sm font-semibold truncate flex items-center gap-1"><span class="math-expr"><span class="math-var">k</span> och <span class="math-var">m</span></span></h2>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="clear-points-btn" type="button" class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700 flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-rotate-left"></i>
+              <span>Rensa punkter</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Optional Left Panel Banner (Used in 3. Rita to save vertical space on right panel) -->
+        <div id="left-task-banner" class="hidden px-4 py-2 bg-indigo-50/70 dark:bg-indigo-950/40 border-b border-indigo-100 dark:border-indigo-900/60 flex items-center justify-between gap-2 shrink-0">
+          <span id="left-task-instruction" class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">Rita linjen i koordinatsystemet</span>
+          <span id="left-task-equation" class="math-expr text-base sm:text-lg font-bold text-indigo-600 dark:text-indigo-400 tabular"></span>
+        </div>
+
+        <!-- Canvas Container -->
+        <div id="practice-canvas-wrapper" class="hidden flex-1 min-h-0 relative w-full h-full">
+          <canvas id="practice-canvas" class="w-full h-full block"></canvas>
+        </div>
+
+        <!-- Formula / Interactive Concept Explorer Container -->
+        <div id="practice-card-wrapper" class="flex-1 min-h-0 p-3.5 sm:p-4 flex flex-col items-center justify-center overflow-y-auto">
+          <div id="practice-card-content" class="w-full max-w-2xl"></div>
+        </div>
+      </div>
+
+      <!-- Right Question & Workspace Panel (5 cols) -->
+      <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 flex flex-col justify-between min-h-0 overflow-hidden">
+        <div class="flex flex-col gap-2.5 min-h-0 overflow-y-auto pr-0.5">
+          <!-- Phase Title & Mastery Dots -->
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800 shrink-0">
+            <h3 id="phase-title" class="text-base sm:text-lg font-bold">0. Grund</h3>
+            <div id="phase-dots" class="flex items-center gap-1.5" aria-label="Poängframsteg"></div>
+          </div>
+
+          <!-- Guidad / Direkt Segmented Toggle (Shown only in Phase 3: 3. Rita) -->
+          <div id="phase3-mode-bar" class="hidden flex items-center justify-between gap-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 px-3 py-1.5 shrink-0">
+            <span class="text-xs text-slate-600 dark:text-slate-300 font-semibold">Arbetssätt:</span>
+            <div class="inline-flex rounded-lg bg-slate-200/80 dark:bg-slate-900 p-0.5 border border-slate-200 dark:border-slate-700" role="group" aria-label="Välj Guidad eller Direkt">
+              <button id="mode-guidad-btn" type="button" class="px-3 py-1 rounded-md text-xs font-semibold transition">Guidad</button>
+              <button id="mode-direkt-btn" type="button" class="px-3 py-1 rounded-md text-xs font-semibold transition">Direkt</button>
+            </div>
+          </div>
+
+          <!-- Direct Question Prompt (Hidden in 3. Rita when moved to left panel) -->
+          <div id="question-prompt-box" class="rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 p-3 shrink-0">
+            <div id="question-prompt" class="text-sm sm:text-base font-medium leading-snug text-slate-800 dark:text-slate-100 tabular">
+              Vilken variabel beskriver begreppet?
+            </div>
+          </div>
+
+          <!-- Dynamic Input / Choice Area -->
+          <form id="answer-form" class="flex flex-col gap-2" autocomplete="off">
+            <div id="dynamic-inputs" class="flex flex-col gap-2"></div>
+            <div id="feedback-box" class="hidden rounded-xl p-2.5 text-xs sm:text-sm font-medium border tabular"></div>
+          </form>
+        </div>
+
+        <!-- Bottom Action Buttons (Including Dual Phase-Completion Buttons) -->
+        <div id="bottom-action-bar" class="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 shrink-0">
+          <button id="submit-btn" type="submit" form="answer-form" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition">
+            <span>Kontrollera svar</span>
+            <i class="fa-solid fa-check"></i>
+          </button>
+          <button id="stay-phase-btn" type="button" class="hidden flex-1 py-2.5 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+            <i class="fa-solid fa-rotate-right text-xs"></i>
+            <span>Öva mer här</span>
+          </button>
+          <button id="next-btn" type="button" class="hidden flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 transition">
+            <span>Nästa uppgift</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== COMPLETION CELEBRATION VIEW ==================== -->
+    <section id="view-complete" class="hidden flex-1 min-h-0 flex items-center justify-center p-4">
+      <div class="max-w-lg w-full bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-lg p-6 sm:p-8 text-center flex flex-col items-center gap-4">
+        <div class="w-16 h-16 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-3xl shadow-sm">
+          <i class="fa-solid fa-trophy"></i>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold">Alla faser är klara!</h2>
+        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+          Du behärskar nu begreppen kring <span class="math-var font-bold">k</span> och <span class="math-var font-bold">m</span>, att läsa av ekvationer på formen <span class="font-semibold tabular"><span class="math-var">y</span> = <span class="math-var">kx</span> + <span class="math-var">m</span></span>, bestämma ekvationen från en graf och rita räta linjer.
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3 w-full pt-2">
+          <button id="restart-all-btn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+            Öva igen från 0. Grund
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== INTERACTIVE K-VALUE REVIEW MODAL (UNGRADED) ==================== -->
+  <div id="k-review-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0 bg-slate-50/70 dark:bg-slate-950/60">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-600 text-white shrink-0">Repetition</span>
+          <h3 class="text-sm sm:text-base font-bold truncate">Beräkna riktningskoefficienten <span class="math-var">k</span></h3>
+          <span class="hidden sm:inline text-xs text-slate-500 dark:text-slate-400">Räknas inte in i dina poäng</span>
+        </div>
+        <button id="close-k-review-btn" type="button" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-xmark"></i>
+          <span>Tillbaka till uppgiften</span>
+        </button>
+      </div>
+
+      <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-y-auto">
+        <div class="lg:col-span-6 p-3 sm:p-4 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center bg-slate-50/50 dark:bg-slate-950/40">
+          <div class="w-full flex items-center justify-between text-xs mb-2">
+            <span id="kr-canvas-instruction" class="font-semibold text-slate-700 dark:text-slate-300">Steg 1: Klicka på två rutkryss på linjen.</span>
+            <button id="kr-reset-drawing-btn" type="button" class="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold transition">
+              <i class="fa-solid fa-rotate-left mr-1"></i>Börja om
+            </button>
+          </div>
+          <div id="kr-canvas-wrapper" class="w-full flex items-center justify-center">
+            <canvas id="kr-canvas" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 cursor-pointer"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 p-4 flex flex-col justify-between gap-3">
+          <div id="kr-steps-container" class="flex flex-col gap-2.5"></div>
+          <div class="flex flex-col gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div id="kr-feedback" class="hidden rounded-xl px-3 py-2 text-xs sm:text-sm font-medium border tabular"></div>
+            <div id="kr-actions" class="flex items-center gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    (() => {
+      // =========================================================================
+      // 1. EXACT RATIONAL FRACTION & SWEDISH NOTATION (x/2, 2x/3, −3x/2)
+      // =========================================================================
+      const MINUS = '\u2212'; // True mathematical minus sign (−)
+
+      function gcd(a, b) {
+        a = Math.abs(Math.round(a));
+        b = Math.abs(Math.round(b));
+        while (b !== 0) {
+          const t = b;
+          b = a % b;
+          a = t;
+        }
+        return a || 1;
+      }
+
+      function makeFrac(num, den = 1) {
+        if (den === 0) return { num: NaN, den: 1 };
+        if (num === 0) return { num: 0, den: 1 };
+        if (den < 0) {
+          num = -num;
+          den = -den;
+        }
+        const g = gcd(num, den);
+        return { num: num / g, den: den / g };
+      }
+
+      function fracToNumber(f) {
+        return f.num / f.den;
+      }
+
+      function fracEquals(a, b) {
+        return a.num * b.den === b.num * a.den;
+      }
+
+      function addFrac(a, b) {
+        return makeFrac(a.num * b.den + b.num * a.den, a.den * b.den);
+      }
+
+      function fmtFracText(f) {
+        if (!f || Number.isNaN(f.num)) return '?';
+        if (f.num === 0) return '0';
+        const sign = f.num < 0 ? `<span class="math-unary-minus">${MINUS}</span>` : '';
+        const absNum = Math.abs(f.num);
+        if (f.den === 1) return `${sign}${absNum}`;
+        return `${sign}${absNum}/${f.den}`;
+      }
+
+      function fmtFracHTML(f, sizeClass = '') {
+        if (!f || Number.isNaN(f.num)) return '<span class="math-expr">?</span>';
+        if (f.num === 0) return '<span class="math-expr">0</span>';
+        const sign = f.num < 0 ? `<span class="math-unary-minus">${MINUS}</span>` : '';
+        const absNum = Math.abs(f.num);
+        if (f.den === 1) {
+          return `<span class="math-expr">${sign}${absNum}</span>`;
+        }
+        return `<span class="math-expr inline-flex items-center justify-center">${sign}<span class="frac ${sizeClass}"><span class="frac-num">${absNum}</span><span class="frac-den">${f.den}</span></span></span>`;
+      }
+
+      function fmtInt(n) {
+        if (n === 0) return '0';
+        return n < 0 ? `${MINUS}${Math.abs(n)}` : `${n}`;
+      }
+
+      function fmtIntHTML(n) {
+        if (n === 0) return '0';
+        return n < 0 ? `<span class="math-unary-minus">${MINUS}</span>${Math.abs(n)}` : `${n}`;
+      }
+
+      // Swedish notation for kx term in unified Times New Roman
+      function fmtUnsignedKxHTML(absK, sizeClass = '') {
+        if (absK.den === 1) {
+          return absK.num === 1
+            ? '<span class="math-var">x</span>'
+            : `${absK.num}<span class="math-var">x</span>`;
+        }
+        const numStr = absK.num === 1
+          ? '<span class="math-var">x</span>'
+          : `${absK.num}<span class="math-var">x</span>`;
+        return `<span class="frac ${sizeClass}"><span class="frac-num">${numStr}</span><span class="frac-den">${absK.den}</span></span>`;
+      }
+
+      function fmtUnsignedKxText(absK) {
+        if (absK.den === 1) {
+          return absK.num === 1 ? '<span class="math-var">x</span>' : `${absK.num}<span class="math-var">x</span>`;
+        }
+        const numStr = absK.num === 1 ? '<span class="math-var">x</span>' : `${absK.num}<span class="math-var">x</span>`;
+        return `${numStr}/${absK.den}`;
+      }
+
+      function fmtRawFracInner(f, sizeClass = '') {
+        if (!f || Number.isNaN(f.num)) return '?';
+        if (f.num === 0) return '0';
+        const sign = f.num < 0 ? `<span class="math-unary-minus">${MINUS}</span>` : '';
+        const absNum = Math.abs(f.num);
+        if (f.den === 1) return `${sign}${absNum}`;
+        return `<span class="inline-flex items-center justify-center">${sign}<span class="frac ${sizeClass}"><span class="frac-num">${absNum}</span><span class="frac-den">${f.den}</span></span></span>`;
+      }
+
+      function fmtEquationHTML(kFrac, mVal, options = {}) {
+        const { swapped = false, sizeClass = '' } = options;
+        const mFrac = typeof mVal === 'number' ? makeFrac(mVal, 1) : mVal;
+
+        if (kFrac.num === 0) {
+          return `<span class="math-expr inline-flex items-center"><span class="math-var">y</span>&nbsp;=&nbsp;${fmtRawFracInner(mFrac, sizeClass)}</span>`;
+        }
+
+        const isNegK = kFrac.num < 0;
+        const absK = makeFrac(Math.abs(kFrac.num), kFrac.den);
+        const absKPart = fmtUnsignedKxHTML(absK, sizeClass);
+
+        if (mFrac.num === 0) {
+          return `<span class="math-expr inline-flex items-center"><span class="math-var">y</span>&nbsp;=&nbsp;${isNegK ? `<span class="math-leading-minus">${MINUS}</span>` : ''}${absKPart}</span>`;
+        }
+
+        if (swapped) {
+          const op = isNegK ? `&nbsp;${MINUS}&nbsp;` : '&nbsp;+&nbsp;';
+          return `<span class="math-expr inline-flex items-center flex-wrap justify-center"><span class="math-var">y</span>&nbsp;=&nbsp;${fmtRawFracInner(mFrac, sizeClass)}${op}${absKPart}</span>`;
+        }
+
+        const kWithSign = `${isNegK ? `<span class="math-leading-minus">${MINUS}</span>` : ''}${absKPart}`;
+        if (mFrac.num > 0) {
+          return `<span class="math-expr inline-flex items-center flex-wrap justify-center"><span class="math-var">y</span>&nbsp;=&nbsp;${kWithSign}&nbsp;+&nbsp;${fmtRawFracInner(mFrac, sizeClass)}</span>`;
+        } else {
+          const absM = makeFrac(Math.abs(mFrac.num), mFrac.den);
+          return `<span class="math-expr inline-flex items-center flex-wrap justify-center"><span class="math-var">y</span>&nbsp;=&nbsp;${kWithSign}&nbsp;${MINUS}&nbsp;${fmtRawFracInner(absM, sizeClass)}</span>`;
+        }
+      }
+
+      function fmtEquationText(kFrac, mVal, swapped = false) {
+        const mFrac = typeof mVal === 'number' ? makeFrac(mVal, 1) : mVal;
+        if (kFrac.num === 0) return `<span class="math-var">y</span> = ${fmtFracText(mFrac)}`;
+        const isNegK = kFrac.num < 0;
+        const absK = makeFrac(Math.abs(kFrac.num), kFrac.den);
+        const absKPart = fmtUnsignedKxText(absK);
+        if (mFrac.num === 0) return `<span class="math-var">y</span> = ${isNegK ? `<span class="math-unary-minus">${MINUS}</span>` : ''}${absKPart}`;
+        if (swapped) {
+          return `<span class="math-var">y</span> = ${fmtFracText(mFrac)}${isNegK ? ` ${MINUS} ` : ' + '}${absKPart}`;
+        }
+        const kWithSign = `${isNegK ? `<span class="math-unary-minus">${MINUS}</span>` : ''}${absKPart}`;
+        if (mFrac.num > 0) return `<span class="math-var">y</span> = ${kWithSign} + ${fmtFracText(mFrac)}`;
+        const absM = makeFrac(Math.abs(mFrac.num), mFrac.den);
+        return `<span class="math-var">y</span> = ${kWithSign} ${MINUS} ${fmtFracText(absM)}`;
+      }
+
+      function fmtFracHTML(f, sizeClass = '') {
+        if (!f || Number.isNaN(f.num)) return '<span class="math-expr">?</span>';
+        if (f.num === 0) return '<span class="math-expr">0</span>';
+        const sign = f.num < 0 ? MINUS : '';
+        const absNum = Math.abs(f.num);
+        if (f.den === 1) {
+          return `<span class="math-expr">${sign}${absNum}</span>`;
+        }
+        return `<span class="math-expr inline-flex items-center justify-center">${sign}<span class="frac ${sizeClass}"><span class="frac-num">${absNum}</span><span class="frac-den">${f.den}</span></span></span>`;
+      }
+
+      function fmtInt(n) {
+        if (n === 0) return '0';
+        return n < 0 ? `${MINUS}${Math.abs(n)}` : `${n}`;
+      }
+
+      // Swedish notation for kx term in unified Times New Roman
+      function fmtUnsignedKxHTML(absK, sizeClass = '') {
+        if (absK.den === 1) {
+          return absK.num === 1
+            ? '<span class="math-var">x</span>'
+            : `${absK.num}<span class="math-var">x</span>`;
+        }
+        const numStr = absK.num === 1
+          ? '<span class="math-var">x</span>'
+          : `${absK.num}<span class="math-var">x</span>`;
+        return `<span class="frac ${sizeClass}"><span class="frac-num">${numStr}</span><span class="frac-den">${absK.den}</span></span>`;
+      }
+
+      function fmtUnsignedKxText(absK) {
+        if (absK.den === 1) {
+          return absK.num === 1 ? 'x' : `${absK.num}x`;
+        }
+        const numStr = absK.num === 1 ? 'x' : `${absK.num}x`;
+        return `${numStr}/${absK.den}`;
+      }
+
+      function fmtRawFracInner(f, sizeClass = '') {
+        if (!f || Number.isNaN(f.num)) return '?';
+        if (f.num === 0) return '0';
+        const sign = f.num < 0 ? MINUS : '';
+        const absNum = Math.abs(f.num);
+        if (f.den === 1) return `${sign}${absNum}`;
+        return `<span class="inline-flex items-center justify-center">${sign}<span class="frac ${sizeClass}"><span class="frac-num">${absNum}</span><span class="frac-den">${f.den}</span></span></span>`;
+      }
+
+      function fmtEquationHTML(kFrac, mVal, options = {}) {
+        const { swapped = false, sizeClass = '' } = options;
+        const mFrac = typeof mVal === 'number' ? makeFrac(mVal, 1) : mVal;
+
+        if (kFrac.num === 0) {
+          return `<span class="math-expr inline-flex items-center"><span class="math-var">y</span>&nbsp;=&nbsp;${fmtRawFracInner(mFrac, sizeClass)}</span>`;
+        }
+
+        const isNegK = kFrac.num < 0;
+        const absK = makeFrac(Math.abs(kFrac.num), kFrac.den);
+        const absKPart = fmtUnsignedKxHTML(absK, sizeClass);
+
+        if (mFrac.num === 0) {
+          return `<span class="math-expr inline-flex items-center"><span class="math-var">y</span>&nbsp;=&nbsp;${isNegK ? `<span class="math-leading-minus">${MINUS}</span>` : ''}${absKPart}</span>`;
+        }
+
+        if (swapped) {
+          const op = isNegK ? `&nbsp;${MINUS}&nbsp;` : '&nbsp;+&nbsp;';
+          return `<span class="math-expr inline-flex items-center flex-wrap justify-center"><span class="math-var">y</span>&nbsp;=&nbsp;${fmtRawFracInner(mFrac, sizeClass)}${op}${absKPart}</span>`;
+        }
+
+        const kWithSign = `${isNegK ? `<span class="math-leading-minus">${MINUS}</span>` : ''}${absKPart}`;
+        if (mFrac.num > 0) {
+          return `<span class="math-expr inline-flex items-center flex-wrap justify-center"><span class="math-var">y</span>&nbsp;=&nbsp;${kWithSign}&nbsp;+&nbsp;${fmtRawFracInner(mFrac, sizeClass)}</span>`;
+        } else {
+          const absM = makeFrac(Math.abs(mFrac.num), mFrac.den);
+          return `<span class="math-expr inline-flex items-center flex-wrap justify-center"><span class="math-var">y</span>&nbsp;=&nbsp;${kWithSign}&nbsp;${MINUS}&nbsp;${fmtRawFracInner(absM, sizeClass)}</span>`;
+        }
+      }
+
+      function fmtEquationText(kFrac, mVal, swapped = false) {
+        const mFrac = typeof mVal === 'number' ? makeFrac(mVal, 1) : mVal;
+        if (kFrac.num === 0) return `y = ${fmtFracText(mFrac)}`;
+        const isNegK = kFrac.num < 0;
+        const absK = makeFrac(Math.abs(kFrac.num), kFrac.den);
+        const absKPart = fmtUnsignedKxText(absK);
+        if (mFrac.num === 0) return `y = ${isNegK ? MINUS : ''}${absKPart}`;
+        if (swapped) {
+          return `y = ${fmtFracText(mFrac)}${isNegK ? ` ${MINUS} ` : ' + '}${absKPart}`;
+        }
+        const kWithSign = `${isNegK ? MINUS : ''}${absKPart}`;
+        if (mFrac.num > 0) return `y = ${kWithSign} + ${fmtFracText(mFrac)}`;
+        const absM = makeFrac(Math.abs(mFrac.num), mFrac.den);
+        return `y = ${kWithSign} ${MINUS} ${fmtFracText(absM)}`;
+      }
+
+      function parseRationalInput(raw) {
+        if (typeof raw !== 'string') return null;
+        const s = raw.trim()
+          .replace(/\s+/g, '')
+          .replace(/\u2212/g, '-')
+          .replace(/\u2013/g, '-');
+        if (!s) return null;
+
+        if (s.includes('.') || s.includes(',')) {
+          return { invalidDecimal: true };
+        }
+
+        if (/^[+-]?\d+$/.test(s)) {
+          return makeFrac(parseInt(s, 10), 1);
+        }
+
+        if (/^[+-]?\d+\/[+-]?\d+$/.test(s)) {
+          const parts = s.split('/');
+          const num = parseInt(parts[0], 10);
+          const den = parseInt(parts[1], 10);
+          if (den === 0) return null;
+          return makeFrac(num, den);
+        }
+
+        return null;
+      }
+
+      function parseLinearEquation(raw) {
+        if (!raw || typeof raw !== 'string') return { valid: false };
+        let s = raw.trim()
+          .replace(/\s+/g, '')
+          .replace(/\u2212/g, '-')
+          .replace(/\u2013/g, '-')
+          .replace(/Y/g, 'y')
+          .replace(/X/g, 'x');
+
+        if (s.includes('.') || s.includes(',')) {
+          return { valid: false, reason: 'decimal_not_allowed' };
+        }
+
+        if (!s.includes('=')) {
+          return { valid: false, reason: 'no_equals' };
+        }
+
+        const sides = s.split('=');
+        if (sides.length !== 2) return { valid: false };
+
+        let expr = '';
+        if (sides[0] === 'y') {
+          expr = sides[1];
+        } else if (sides[1] === 'y') {
+          expr = sides[0];
+        } else {
+          return { valid: false, reason: 'no_y' };
+        }
+
+        if (!expr) return { valid: false };
+
+        if (expr[0] !== '+' && expr[0] !== '-') {
+          expr = '+' + expr;
+        }
+
+        if (!/^[+\-0-9x/]+$/.test(expr)) {
+          return { valid: false };
+        }
+
+        const terms = expr.match(/[+\-][^+\-]+/g);
+        if (!terms) return { valid: false };
+
+        let kFrac = makeFrac(0, 1);
+        let mFrac = makeFrac(0, 1);
+        let hasX = false;
+
+        for (const term of terms) {
+          if (term.includes('x')) {
+            hasX = true;
+            if ((term.match(/x/g) || []).length > 1) return { valid: false };
+            if (term.endsWith('x')) {
+              const coeffStr = term.slice(0, -1);
+              if (coeffStr === '+' || coeffStr === '') {
+                kFrac = addFrac(kFrac, makeFrac(1, 1));
+              } else if (coeffStr === '-') {
+                kFrac = addFrac(kFrac, makeFrac(-1, 1));
+              } else {
+                const parsed = parseRationalInput(coeffStr);
+                if (!parsed || parsed.invalidDecimal) return { valid: false };
+                kFrac = addFrac(kFrac, parsed);
+              }
+            } else if (/^[+-]?\d*x\/\d+$/.test(term)) {
+              const parts = term.split('/');
+              const numPart = parts[0].slice(0, -1); // remove trailing 'x'
+              const den = parseInt(parts[1], 10);
+              if (den === 0) return { valid: false };
+              let num = 1;
+              if (numPart === '+' || numPart === '') num = 1;
+              else if (numPart === '-') num = -1;
+              else num = parseInt(numPart, 10);
+              if (!Number.isFinite(num)) return { valid: false };
+              kFrac = addFrac(kFrac, makeFrac(num, den));
+            } else {
+              return { valid: false };
+            }
+          } else {
+            const parsed = parseRationalInput(term);
+            if (!parsed || parsed.invalidDecimal) return { valid: false };
+            mFrac = addFrac(mFrac, parsed);
+          }
+        }
+
+        return { valid: true, hasX, kFrac, mFrac };
+      }
+
+      // =========================================================================
+      // 2. APPLICATION STATE & CONCISE PHASE DEFINITIONS (0 TO 4)
+      // =========================================================================
+      const TABS = [
+        { id: 0, label: '0. Grund', target: 8 },
+        { id: 1, label: '1. Formel', target: 5 },
+        { id: 2, label: '2. Graf', target: 5 },
+        { id: 3, label: '3. Rita', target: 5 },
+        { id: 4, label: '4. Blandat', target: 5 }
+      ];
+
+      const state = {
+        activeTab: 0,
+        completedTabs: new Set(),
+        progress: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 },
+        qCounter: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 },
+        darkMode: false,
+
+        question: null,
+        stepIndex: 0,
+        savedInputs: {},
+        questionSolved: false,
+        penalizedThisQuestion: false,
+        explorerK: 1.5,
+        explorerM: 1,
+        explorerAnimK: 1.5,
+        explorerAnimM: 1,
+        explorerAnimFrame: null,
+
+        placedPoints: [],
+        draggingPointIdx: null,
+        phase3GuidedEnabled: true,
+
+        kReview: {
+          open: false,
+          problemIdx: 0,
+          selectedPts: [],
+          dySeg: null,
+          dxSeg: null,
+          drawStart: null,
+          hoverGrid: null,
+          step: 1,
+          dyVal: '',
+          dxVal: '',
+          simplifyChoice: null,
+          simpNum: '',
+          simpDen: '',
+          wholeVal: ''
+        }
+      };
+
+      // =========================================================================
+      // 3. DYNAMIC SIMPLE-TO-HARD QUESTION GENERATORS FOR PHASES 0 TO 4
+      // =========================================================================
+      function pickRandom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function randInt(min, max, exclude = []) {
+        let val = min;
+        let safety = 0;
+        do {
+          val = Math.floor(Math.random() * (max - min + 1)) + min;
+          safety++;
+        } while (exclude.includes(val) && safety < 50);
+        return val;
+      }
+
+      function generateGrundQuestion(idx) {
+        const tier = idx % 8;
+
+        // Tier 0 & 1: Core Swedish vocabulary matching (k vs m)
+        if (tier === 0) {
+          const vocabPool = [
+            {
+              term: 'Lutning',
+              answer: 'k',
+              prompt: 'Vilken variabel i <span class="math-expr"><span class="math-var">y</span> = <span class="math-var">kx</span> + <span class="math-var">m</span></span> beskriver linjens lutning?',
+              explanation: 'Lutningen anges av <span class="math-expr"><span class="math-var">k</span></span> (riktningskoefficienten).'
+            },
+            {
+              term: 'Riktningskoefficient',
+              answer: 'k',
+              prompt: 'Vilken variabel i <span class="math-expr"><span class="math-var">y</span> = <span class="math-var">kx</span> + <span class="math-var">m</span></span> kallas riktningskoefficient?',
+              explanation: '<span class="math-expr"><span class="math-var">k</span></span> kallas riktningskoefficient och visar hur mycket <span class="math-expr"><span class="math-var">y</span></span> ändras när <span class="math-expr"><span class="math-var">x</span></span> ökar med 1.'
+            }
+          ];
+          return { type: 'grund_mc', kind: 'vocab', ...pickRandom(vocabPool) };
+        }
+
+        if (tier === 1) {
+          const vocabPool = [
+            {
+              term: 'Skärningspunkt med <span class="math-expr"><span class="math-var">y</span></span>-axeln',
+              answer: 'm',
+              prompt: 'Vilken variabel i <span class="math-expr"><span class="math-var">y</span> = <span class="math-var">kx</span> + <span class="math-var">m</span></span> anger var linjen skär <span class="math-expr"><span class="math-var">y</span></span>-axeln?',
+              explanation: 'Linjen skär <span class="math-expr"><span class="math-var">y</span></span>-axeln i punkten <span class="math-expr">(0, <span class="math-var">m</span>)</span>, vilket ges av konstanttermen <span class="math-expr"><span class="math-var">m</span></span>.'
+            },
+            {
+              term: 'Konstantterm',
+              answer: 'm',
+              prompt: 'Vilken variabel i <span class="math-expr"><span class="math-var">y</span> = <span class="math-var">kx</span> + <span class="math-var">m</span></span> är konstanttermen?',
+              explanation: '<span class="math-expr"><span class="math-var">m</span></span> är konstanttermen (den term som saknar variabeln <span class="math-expr"><span class="math-var">x</span></span>).'
+            }
+          ];
+          return { type: 'grund_mc', kind: 'vocab', ...pickRandom(vocabPool) };
+        }
+
+        // Tier 2 & 3: Simple integer coefficients (3x, −4x, 5x, −2x)
+        if (tier === 2 || tier === 3) {
+          const coeff = tier === 2 ? pickRandom([2, 3, 4, 5]) : pickRandom([-2, -3, -4, -5]);
+          const absC = Math.abs(coeff);
+          const signStr = coeff < 0 ? MINUS : '';
+          const exprHTML = `<span class="math-expr">${signStr}${absC}<span class="math-var">x</span></span>`;
+          const options = [
+            { id: `${coeff}`, labelHTML: `<span class="math-expr">${fmtInt(coeff)}</span>`, isCorrect: true },
+            { id: `${-coeff}`, labelHTML: `<span class="math-expr">${fmtInt(-coeff)}</span>`, isCorrect: false },
+            { id: '1', labelHTML: '<span class="math-expr">1</span>', isCorrect: false }
+          ].sort(() => Math.random() - 0.5);
+
+          return {
+            type: 'grund_mc',
+            kind: 'expr_k',
+            kFrac: makeFrac(coeff, 1),
+            exprHTML,
+            options,
+            prompt: `<div class="flex items-center justify-between gap-3"><span>Vilket <span class="math-expr"><span class="math-var">k</span></span>-värde motsvarar termen:</span><span class="px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 text-2xl sm:text-3xl font-bold text-indigo-600 dark:text-indigo-400 shadow-sm shrink-0">${exprHTML}</span></div>`,
+            explanation: `Talet framför <span class="math-expr"><span class="math-var">x</span></span> i <span class="math-expr">${fmtInt(coeff)}<span class="math-var">x</span></span> är koefficienten <span class="math-expr"><span class="math-var">k</span> = ${fmtInt(coeff)}</span>.`
+          };
+        }
+
+        // Tier 4 & 5: Implicit unit coefficients (x and −x)
+        if (tier === 4 || tier === 5) {
+          const isNeg = tier === 5;
+          const coeff = isNeg ? -1 : 1;
+          const exprHTML = isNeg ? `<span class="math-expr">${MINUS}<span class="math-var">x</span></span>` : `<span class="math-expr"><span class="math-var">x</span></span>`;
+          const options = [
+            { id: '1', labelHTML: '<span class="math-expr">1</span>', isCorrect: !isNeg },
+            { id: '-1', labelHTML: `<span class="math-expr">${MINUS}1</span>`, isCorrect: isNeg },
+            { id: '0', labelHTML: '<span class="math-expr">0</span>', isCorrect: false }
+          ];
+          return {
+            type: 'grund_mc',
+            kind: 'expr_k',
+            kFrac: makeFrac(coeff, 1),
+            exprHTML,
+            options,
+            prompt: `<div class="flex items-center justify-between gap-3"><span>Vilket <span class="math-expr"><span class="math-var">k</span></span>-värde motsvarar termen:</span><span class="px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 text-2xl sm:text-3xl font-bold text-indigo-600 dark:text-indigo-400 shadow-sm shrink-0">${exprHTML}</span></div>`,
+            explanation: isNeg
+              ? '<span class="math-expr">−<span class="math-var">x</span></span> betyder <span class="math-expr">−1 · <span class="math-var">x</span></span>, så koefficienten är <span class="math-expr"><span class="math-var">k</span> = −1</span>.'
+              : '<span class="math-expr"><span class="math-var">x</span></span> betyder <span class="math-expr">1 · <span class="math-var">x</span></span>, så koefficienten är <span class="math-expr"><span class="math-var">k</span> = 1</span>.'
+          };
+        }
+
+        // Tier 6 & 7: Swedish fractional coefficients (x/2, −x/3, 2x/3, −3x/4)
+        const fracPool = tier === 6
+          ? [
+              { num: 1, den: 2, distractors: [makeFrac(2, 1), makeFrac(-1, 2)] },
+              { num: 1, den: 3, distractors: [makeFrac(3, 1), makeFrac(-1, 3)] },
+              { num: 2, den: 3, distractors: [makeFrac(3, 2), makeFrac(2, 1)] }
+            ]
+          : [
+              { num: -1, den: 2, distractors: [makeFrac(-2, 1), makeFrac(1, 2)] },
+              { num: -1, den: 3, distractors: [makeFrac(-3, 1), makeFrac(1, 3)] },
+              { num: -3, den: 4, distractors: [makeFrac(-4, 3), makeFrac(3, 4)] }
+            ];
+        const chosen = pickRandom(fracPool);
+        const kFrac = makeFrac(chosen.num, chosen.den);
+        const absK = makeFrac(Math.abs(chosen.num), chosen.den);
+        const signStr = chosen.num < 0 ? MINUS : '';
+        const exprHTML = `<span class="math-expr">${signStr}${fmtUnsignedKxHTML(absK)}</span>`;
+
+        const options = [
+          { id: 'correct', labelHTML: fmtFracHTML(kFrac), isCorrect: true },
+          { id: 'd1', labelHTML: fmtFracHTML(chosen.distractors[0]), isCorrect: false },
+          { id: 'd2', labelHTML: fmtFracHTML(chosen.distractors[1]), isCorrect: false }
+        ].sort(() => Math.random() - 0.5);
+
+        return {
+          type: 'grund_mc',
+          kind: 'expr_k',
+          kFrac,
+          exprHTML,
+          options,
+          prompt: `<div class="flex items-center justify-between gap-3"><span>Vilket <span class="math-expr"><span class="math-var">k</span></span>-värde motsvarar termen:</span><span class="px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 text-xl sm:text-2xl font-bold text-indigo-600 dark:text-indigo-400 shadow-sm shrink-0">${exprHTML}</span></div>`,
+          explanation: `<span class="math-expr">${signStr}${fmtUnsignedKxText(absK)}</span> motsvarar <span class="math-expr">(${fmtFracText(kFrac)}) · <span class="math-var">x</span></span>, alltså är <span class="math-expr"><span class="math-var">k</span> = ${fmtFracText(kFrac)}</span>.`
+        };
+      }
+
+      function generateQuestionForTab(tabId) {
+        const idx = state.qCounter[tabId]++;
+
+        if (tabId === 0) {
+          return generateGrundQuestion(idx);
+        }
+
+        // Phase 1: 1. Formel (Simple -> Hard progression, strictly k !== m)
+        if (tabId === 1) {
+          const tier = idx % 5;
+          let k = makeFrac(2, 1);
+          let m = 3;
+          let swapped = false;
+
+          if (tier === 0) {
+            k = makeFrac(randInt(2, 4), 1);
+            m = randInt(1, 5, [k.num]);
+          } else if (tier === 1) {
+            k = makeFrac(randInt(-4, -2), 1);
+            m = randInt(-4, 5, [0, k.num]);
+          } else if (tier === 2) {
+            k = makeFrac(pickRandom([1, -1]), 1);
+            m = randInt(-4, 5, [0, k.num]);
+          } else if (tier === 3) {
+            k = makeFrac(pickRandom([-3, -2, 2, 3, -1]), 1);
+            m = randInt(1, 6, [k.num]);
+            swapped = true;
+          } else {
+            const fracOpts = [makeFrac(1, 2), makeFrac(-1, 3), makeFrac(2, 3), makeFrac(-3, 2)];
+            k = pickRandom(fracOpts);
+            m = randInt(-3, 4, [0]);
+            swapped = Math.random() < 0.5;
+          }
+
+          return {
+            type: 'read_formula',
+            k,
+            m,
+            swapped,
+            isFracK: k.den > 1,
+            isUnitK: Math.abs(k.num) === 1 && k.den === 1,
+            prompt: 'Bestäm <span class="math-expr"><span class="math-var">k</span></span> och <span class="math-expr"><span class="math-var">m</span></span> utifrån linjens ekvation.'
+          };
+        }
+
+        // Phase 2: 2. Graf (Simple -> Hard progression: start with distinct positive k and m, k !== m)
+        if (tabId === 2) {
+          const tier = idx % 5;
+          let k = makeFrac(2, 1);
+          let m = 1;
+
+          if (tier === 0) {
+            k = makeFrac(pickRandom([2, 3]), 1);
+            m = randInt(1, 3, [k.num]);
+          } else if (tier === 1) {
+            k = makeFrac(pickRandom([1, 2]), 1);
+            m = randInt(-3, 3, [0, k.num]);
+          } else if (tier === 2) {
+            k = makeFrac(pickRandom([-1, -2]), 1);
+            m = randInt(-1, 4, [0, k.num]);
+          } else if (tier === 3) {
+            k = pickRandom([makeFrac(1, 2), makeFrac(-1, 2)]);
+            m = randInt(-2, 3);
+          } else {
+            k = pickRandom([makeFrac(2, 3), makeFrac(-3, 2), makeFrac(1, 3), makeFrac(-2, 3)]);
+            m = randInt(-2, 3);
+          }
+
+          return {
+            type: 'graph_to_eq_guided',
+            k,
+            m,
+            prompt: 'Bestäm linjens ekvation steg för steg utifrån grafen.'
+          };
+        }
+
+        // Phase 3: 3. Rita (Start with k != 1 and k !== m, then progress smoothly)
+        if (tabId === 3) {
+          const tier = idx % 5;
+          let k = makeFrac(2, 1);
+          let m = 1;
+
+          if (tier === 0) {
+            k = makeFrac(pickRandom([2, 3]), 1);
+            m = randInt(-2, 2, [0, k.num]);
+          } else if (tier === 1) {
+            k = makeFrac(pickRandom([1, -1]), 1);
+            m = randInt(-2, 3, [k.num]);
+          } else if (tier === 2) {
+            k = makeFrac(pickRandom([-2, 2]), 1);
+            m = randInt(-2, 3, [k.num]);
+          } else if (tier === 3) {
+            k = pickRandom([makeFrac(1, 2), makeFrac(-1, 2)]);
+            m = randInt(-2, 3);
+          } else {
+            k = pickRandom([makeFrac(2, 3), makeFrac(-3, 2), makeFrac(-1, 3)]);
+            m = randInt(-2, 3);
+          }
+
+          const guided = state.phase3GuidedEnabled;
+          return {
+            type: guided ? 'eq_to_graph_guided' : 'eq_to_graph_direct',
+            k,
+            m,
+            swapped: false,
+            prompt: 'Rita linjen i koordinatsystemet'
+          };
+        }
+
+        // Phase 4: 4. Blandat (Direct alternating Graph -> Eq and Eq -> Graph, ZERO clues, k !== m)
+        const tier = idx % 5;
+        const isGraphToEq = idx % 2 === 0;
+        let k = makeFrac(2, 1);
+        let m = 1;
+        let swapped = false;
+
+        if (tier === 0) {
+          k = makeFrac(pickRandom([2, 3]), 1);
+          m = randInt(-3, 2, [k.num]);
+        } else if (tier === 1) {
+          k = makeFrac(pickRandom([-2, -3]), 1);
+          m = randInt(0, 4, [k.num]);
+        } else if (tier === 2) {
+          k = pickRandom([makeFrac(1, 2), makeFrac(-1, 2)]);
+          m = randInt(-2, 3);
+        } else if (tier === 3) {
+          k = pickRandom([makeFrac(-2, 1), makeFrac(1, 2)]);
+          m = randInt(1, 4, [k.den === 1 ? k.num : 99]);
+          swapped = !isGraphToEq;
+        } else {
+          k = pickRandom([makeFrac(2, 3), makeFrac(-3, 2), makeFrac(-1, 3)]);
+          m = randInt(-2, 3);
+        }
+
+        if (isGraphToEq) {
+          return {
+            type: 'graph_to_eq_direct',
+            k,
+            m,
+            swapped: false,
+            prompt: 'Skriv linjens ekvation.'
+          };
+        } else {
+          return {
+            type: 'eq_to_graph_direct',
+            k,
+            m,
+            swapped,
+            prompt: 'Rita linjen i koordinatsystemet'
+          };
+        }
+      }
+
+      // =========================================================================
+      // 4. HTML5 CANVAS COORDINATE PLANE RENDERER (RANGE -6 TO 6, NO '+' SIGNS)
+      // =========================================================================
+      function drawCoordinatePlane(canvas, options) {
+        if (!canvas) return;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const width = Math.max(240, Math.floor(rect.width));
+        const height = Math.max(200, Math.floor(rect.height));
+
+        if (canvas.width !== width * dpr || canvas.height !== height * dpr) {
+          canvas.width = width * dpr;
+          canvas.height = height * dpr;
+        }
+
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        const isDark = state.darkMode;
+        const colors = {
+          bg: isDark ? '#0f172a' : '#ffffff',
+          gridMajor: isDark ? '#334155' : '#e2e8f0',
+          axis: isDark ? '#94a3b8' : '#334155',
+          text: isDark ? '#cbd5e1' : '#475569',
+          line: isDark ? '#818cf8' : '#4f46e5',
+          userLine: isDark ? '#38bdf8' : '#0284c7',
+          correctLine: isDark ? '#34d399' : '#059669',
+          triangle: isDark ? '#fbbf24' : '#d97706',
+          triangleFill: isDark ? 'rgba(251, 191, 36, 0.14)' : 'rgba(245, 158, 11, 0.12)',
+          pointM: isDark ? '#34d399' : '#059669',
+          pointK: isDark ? '#fbbf24' : '#d97706',
+          userPoint: isDark ? '#38bdf8' : '#0284c7'
+        };
+
+        ctx.fillStyle = colors.bg;
+        ctx.fillRect(0, 0, width, height);
+
+        const range = 6;
+        const padding = 28;
+        const usableW = width - padding * 2;
+        const usableH = height - padding * 2;
+        const scale = Math.min(usableW / (range * 2), usableH / (range * 2));
+        const cx = width / 2;
+        const cy = height / 2;
+
+        const toPxX = (x) => cx + x * scale;
+        const toPxY = (y) => cy - y * scale;
+        const toMathX = (px) => (px - cx) / scale;
+        const toMathY = (py) => (cy - py) / scale;
+
+        canvas._coordTransform = { toPxX, toPxY, toMathX, toMathY, scale, range };
+
+        const maxGridX = Math.floor((width / 2 - 12) / scale);
+        const maxGridY = Math.floor((height / 2 - 12) / scale);
+
+        // Gridlines
+        ctx.lineWidth = 1;
+        for (let gx = -maxGridX; gx <= maxGridX; gx++) {
+          if (gx === 0) continue;
+          ctx.strokeStyle = colors.gridMajor;
+          ctx.beginPath();
+          ctx.moveTo(toPxX(gx), 8);
+          ctx.lineTo(toPxX(gx), height - 8);
+          ctx.stroke();
+        }
+        for (let gy = -maxGridY; gy <= maxGridY; gy++) {
+          if (gy === 0) continue;
+          ctx.strokeStyle = colors.gridMajor;
+          ctx.beginPath();
+          ctx.moveTo(8, toPxY(gy));
+          ctx.lineTo(width - 8, toPxY(gy));
+          ctx.stroke();
+        }
+
+        // Axes
+        ctx.strokeStyle = colors.axis;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(10, cy);
+        ctx.lineTo(width - 10, cy);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(cx, height - 10);
+        ctx.lineTo(cx, 10);
+        ctx.stroke();
+
+        // Arrowheads
+        ctx.fillStyle = colors.axis;
+        ctx.beginPath();
+        ctx.moveTo(width - 8, cy);
+        ctx.lineTo(width - 16, cy - 4.5);
+        ctx.lineTo(width - 16, cy + 4.5);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(cx, 8);
+        ctx.lineTo(cx - 4.5, 16);
+        ctx.lineTo(cx + 4.5, 16);
+        ctx.closePath();
+        ctx.fill();
+
+        // Axis tick labels (no '+' signs, true minus signs)
+        ctx.font = '600 11px "IBM Plex Sans", sans-serif';
+        ctx.fillStyle = colors.text;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let gx = -maxGridX; gx <= maxGridX; gx++) {
+          if (gx === 0 || Math.abs(gx) > 6) continue;
+          const px = toPxX(gx);
+          ctx.beginPath();
+          ctx.moveTo(px, cy - 3);
+          ctx.lineTo(px, cy + 3);
+          ctx.stroke();
+          ctx.fillText(fmtInt(gx), px, cy + 6);
+        }
+
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let gy = -maxGridY; gy <= maxGridY; gy++) {
+          if (gy === 0 || Math.abs(gy) > 6) continue;
+          const py = toPxY(gy);
+          ctx.beginPath();
+          ctx.moveTo(cx - 3, py);
+          ctx.lineTo(cx + 3, py);
+          ctx.stroke();
+          ctx.fillText(fmtInt(gy), cx - 7, py);
+        }
+
+        // Axis letters
+        ctx.font = 'italic 700 13px "IBM Plex Sans", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('x', width - 12, cy - 8);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('y', cx + 9, 10);
+
+        // Main Line y = kx + m
+        if (options.kFrac && typeof options.m === 'number') {
+          const kVal = fracToNumber(options.kFrac);
+          const m = options.m;
+          const dx = options.kFrac.den;
+          const dy = options.kFrac.num;
+
+          const xStart = -maxGridX - 1;
+          const xEnd = maxGridX + 1;
+          ctx.strokeStyle = options.lineColor || colors.line;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(toPxX(xStart), toPxY(kVal * xStart + m));
+          ctx.lineTo(toPxX(xEnd), toPxY(kVal * xEnd + m));
+          ctx.stroke();
+
+          if (options.showTriangle) {
+            let x0 = 0;
+            if (m + dy > 5.5 || m + dy < -5.5) {
+              x0 = dy > 0 ? -dx : 0;
+            }
+            const y0 = kVal * x0 + m;
+            const x1 = x0 + dx;
+            const y1 = y0 + dy;
+
+            const px0 = toPxX(x0);
+            const py0 = toPxY(y0);
+            const px1 = toPxX(x1);
+            const py1 = toPxY(y1);
+
+            if (dy !== 0) {
+              ctx.fillStyle = colors.triangleFill;
+              ctx.beginPath();
+              ctx.moveTo(px0, py0);
+              ctx.lineTo(px1, py0);
+              ctx.lineTo(px1, py1);
+              ctx.closePath();
+              ctx.fill();
+
+              ctx.save();
+              ctx.strokeStyle = colors.triangle;
+              ctx.lineWidth = 2;
+              ctx.setLineDash([4, 3]);
+              ctx.beginPath();
+              ctx.moveTo(px0, py0);
+              ctx.lineTo(px1, py0);
+              ctx.lineTo(px1, py1);
+              ctx.stroke();
+              ctx.restore();
+
+              ctx.font = '700 11px "IBM Plex Sans", sans-serif';
+              ctx.fillStyle = colors.triangle;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = dy >= 0 ? 'top' : 'bottom';
+              const dxOffsetY = dy >= 0 ? py0 + 7 : py0 - 7;
+              ctx.fillText(`Δx = ${fmtInt(dx)}`, (px0 + px1) / 2, dxOffsetY);
+
+              ctx.textAlign = 'left';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(`Δy = ${fmtInt(dy)}`, px1 + 8, (py0 + py1) / 2);
+            }
+          }
+
+          if (options.highlightLattice) {
+            drawDot(ctx, toPxX(0), toPxY(m), colors.pointM, `(0, ${fmtInt(m)})`, 'left');
+            drawDot(ctx, toPxX(dx), toPxY(m + dy), colors.pointK, `(${fmtInt(dx)}, ${fmtInt(m + dy)})`, 'right');
+          }
+        }
+
+        // Student-placed points & drawn line
+        if (Array.isArray(options.userPoints) && options.userPoints.length > 0) {
+          const pts = options.userPoints;
+          if (pts.length === 2 && (pts[0].x !== pts[1].x || pts[0].y !== pts[1].y)) {
+            const p1 = pts[0];
+            const p2 = pts[1];
+            ctx.save();
+            ctx.strokeStyle = options.isSolved ? colors.correctLine : colors.userLine;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            if (p1.x === p2.x) {
+              const px = toPxX(p1.x);
+              ctx.moveTo(px, 8);
+              ctx.lineTo(px, height - 8);
+            } else {
+              const userK = (p2.y - p1.y) / (p2.x - p1.x);
+              const userM = p1.y - userK * p1.x;
+              const xStart = -maxGridX - 1;
+              const xEnd = maxGridX + 1;
+              ctx.moveTo(toPxX(xStart), toPxY(userK * xStart + userM));
+              ctx.lineTo(toPxX(xEnd), toPxY(userK * xEnd + userM));
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          pts.forEach((pt, idx) => {
+            const ptColor = options.isSolved
+              ? colors.correctLine
+              : (options.guidedFirstPoint && idx === 0 ? colors.pointM : colors.userPoint);
+            const side = pt.x === 0 ? 'left' : (pt.x > 3 ? 'left' : 'right');
+            drawHandle(ctx, toPxX(pt.x), toPxY(pt.y), ptColor, `(${fmtInt(pt.x)}, ${fmtInt(pt.y)})`, side);
+          });
+        }
+
+        ctx.restore();
+      }
+
+      function drawHandle(ctx, x, y, color, label, side) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x, y, 8, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        ctx.font = '700 11px "IBM Plex Sans", sans-serif';
+        ctx.fillStyle = color;
+        ctx.textAlign = side === 'left' ? 'right' : 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(label, side === 'left' ? x - 12 : x + 12, y - 7);
+        ctx.restore();
+      }
+
+      function drawDot(ctx, x, y, color, label, side = 'right') {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x, y, 6, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        if (label) {
+          ctx.font = '700 11px "IBM Plex Sans", sans-serif';
+          ctx.fillStyle = color;
+          ctx.textAlign = side === 'left' ? 'right' : 'left';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(label, side === 'left' ? x - 10 : x + 10, y - 6);
+        }
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 5. PRACTICE PHASES (0 TO 4) RENDERING, INTERACTION & PENALTY SCORING
+      // =========================================================================
+      const practiceCanvas = document.getElementById('practice-canvas');
+      const practiceCanvasWrapper = document.getElementById('practice-canvas-wrapper');
+      const practiceCardWrapper = document.getElementById('practice-card-wrapper');
+      const practiceCardContent = document.getElementById('practice-card-content');
+      const leftTaskBanner = document.getElementById('left-task-banner');
+      const leftTaskInstruction = document.getElementById('left-task-instruction');
+      const leftTaskEquation = document.getElementById('left-task-equation');
+      const dynamicInputs = document.getElementById('dynamic-inputs');
+      const feedbackBox = document.getElementById('feedback-box');
+      const submitBtn = document.getElementById('submit-btn');
+      const stayPhaseBtn = document.getElementById('stay-phase-btn');
+      const nextBtn = document.getElementById('next-btn');
+      const clearPointsBtn = document.getElementById('clear-points-btn');
+      const phase3ModeBar = document.getElementById('phase3-mode-bar');
+      const modeGuidadBtn = document.getElementById('mode-guidad-btn');
+      const modeDirektBtn = document.getElementById('mode-direkt-btn');
+      const questionPromptBox = document.getElementById('question-prompt-box');
+
+      function quickSymbolButtonsHTML(targetId, symbols) {
+        return `<div class="flex items-center gap-1">${symbols.map(sym =>
+          `<button type="button" data-insert-target="${targetId}" data-insert-char="${sym}" class="quick-insert-btn px-2 py-0.5 rounded bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-900/70 text-xs font-bold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">${sym}</button>`
+        ).join('')}</div>`;
+      }
+
+      function stepCheckBtnHTML() {
+        return `<button type="submit" title="Kontrollera steg" aria-label="Kontrollera steg" class="w-9 h-9 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white flex items-center justify-center shadow-sm shrink-0 transition"><i class="fa-solid fa-check text-xs"></i></button>`;
+      }
+
+      function bindQuickInsertButtons() {
+        document.querySelectorAll('.quick-insert-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const targetId = btn.dataset.insertTarget;
+            const ch = btn.dataset.insertChar;
+            const inp = document.getElementById(targetId);
+            if (!inp || inp.disabled) return;
+            const start = inp.selectionStart ?? inp.value.length;
+            const end = inp.selectionEnd ?? inp.value.length;
+            inp.value = inp.value.slice(0, start) + ch + inp.value.slice(end);
+            inp.focus();
+            inp.setSelectionRange(start + ch.length, start + ch.length);
+            inp.dispatchEvent(new Event('input', { bubbles: true }));
+          });
+        });
+      }
+
+      function getPointerPos(canvas, evt) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      }
+
+      function applyMinusOnePenaltyIfApplicable() {
+        const tabId = state.activeTab;
+        const q = state.question;
+        // No penalty in Phase 3 when guided steps are active
+        if (tabId === 3 && q && q.type === 'eq_to_graph_guided') {
+          return false;
+        }
+        if (!state.penalizedThisQuestion && state.progress[tabId] > 0) {
+          state.progress[tabId] = Math.max(0, state.progress[tabId] - 1);
+          state.penalizedThisQuestion = true;
+          renderProgressDots();
+          return true;
+        }
+        return false;
+      }
+
+      function renderProgressDots() {
+        const tabId = state.activeTab;
+        const tabMeta = TABS.find(t => t.id === tabId);
+        const dotsEl = document.getElementById('phase-dots');
+        const doneCount = state.progress[tabId];
+        dotsEl.innerHTML = Array.from({ length: tabMeta.target }, (_, idx) => {
+          const isDone = idx < doneCount;
+          const isCurrent = idx === doneCount && !state.questionSolved;
+          return `<span class="w-2.5 h-2.5 rounded-full transition ${
+            isDone ? 'bg-emerald-500' : isCurrent ? 'bg-indigo-600 ring-2 ring-indigo-200 dark:ring-indigo-900' : 'bg-slate-200 dark:bg-slate-700'
+          }"></span>`;
+        }).join('');
+      }
+
+      function loadPracticeQuestion(tabId) {
+        state.question = generateQuestionForTab(tabId);
+        state.stepIndex = 0;
+        state.savedInputs = {
+          dyDir: '',
+          dxDir: '',
+          selectedMc: null
+        };
+        state.questionSolved = false;
+        state.penalizedThisQuestion = false;
+        state.placedPoints = [];
+        state.draggingPointIdx = null;
+
+        feedbackBox.classList.add('hidden');
+        submitBtn.classList.remove('hidden');
+        stayPhaseBtn.classList.add('hidden');
+        nextBtn.classList.add('hidden');
+
+        renderPracticeView();
+      }
+
+      // Interactive Coordinate Visual Explorer + Neutral k & m Definitions Underneath (0. Grund Left Panel)
+      const EXPLORER_K_STEPS = [-3, -2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2, 3];
+      const EXPLORER_M_MIN = -4;
+      const EXPLORER_M_MAX = 4;
+
+      function getExplorerKIndex(kVal) {
+        let bestIdx = 0;
+        let minDist = Infinity;
+        EXPLORER_K_STEPS.forEach((v, idx) => {
+          const d = Math.abs(v - kVal);
+          if (d < minDist) {
+            minDist = d;
+            bestIdx = idx;
+          }
+        });
+        return bestIdx;
+      }
+
+      function explorerKToFrac(kVal) {
+        const idx = getExplorerKIndex(kVal);
+        const snapped = EXPLORER_K_STEPS[idx];
+        return makeFrac(Math.round(snapped * 2), 2);
+      }
+
+      function formatExplorerEquationHTML(kVal, mVal) {
+        const kFrac = explorerKToFrac(kVal);
+        return fmtEquationHTML(kFrac, mVal, { sizeClass: 'frac-sm' });
+      }
+
+      function buildGrundExplorerSVG(animK, animM, targetK, targetM) {
+        const isDark = state.darkMode;
+        const strokeGrid = isDark ? '#334155' : '#e2e8f0';
+        const strokeAxis = isDark ? '#94a3b8' : '#334155';
+        const lineStroke = isDark ? '#818cf8' : '#4f46e5';
+        const kColor = isDark ? '#fbbf24' : '#d97706';
+        const mColor = isDark ? '#34d399' : '#059669';
+
+        // Larger coordinate grid (-5 to 5) with tactile step controls placed underneath
+        const w = 380;
+        const h = 236;
+        const padX = 28;
+        const padY = 18;
+        const scX = (w - 2 * padX) / 10;
+        const scY = (h - 2 * padY) / 10;
+        const px = (x) => padX + (x + 5) * scX;
+        const py = (y) => padY + (5 - y) * scY;
+
+        let gridLines = '';
+        for (let g = -5; g <= 5; g++) {
+          if (g === 0) continue;
+          gridLines += `<line x1="${px(g)}" y1="${py(5)}" x2="${px(g)}" y2="${py(-5)}" stroke="${strokeGrid}" stroke-width="1" />`;
+          gridLines += `<line x1="${px(-5)}" y1="${py(g)}" x2="${px(5)}" y2="${py(g)}" stroke="${strokeGrid}" stroke-width="1" />`;
+        }
+
+        const x1 = -5.4;
+        const y1 = animK * x1 + animM;
+        const x2 = 5.4;
+        const y2 = animK * x2 + animM;
+
+        const isSettled = Math.abs(animK - targetK) < 0.01 && Math.abs(animM - targetM) < 0.01;
+        const kFrac = explorerKToFrac(targetK);
+        const stepX = kFrac.den; // 1 for integers, 2 for half-steps
+        const stepY = kFrac.num; // integer rise/run
+        const showSlope = isSettled && kFrac.num !== 0 && targetM + stepY <= 5.2 && targetM + stepY >= -5.2;
+
+        return `
+          <svg viewBox="0 0 ${w} ${h}" class="w-full max-w-[380px] h-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <defs>
+              <clipPath id="grund-plot-clip">
+                <rect x="${padX - 2}" y="${padY - 2}" width="${w - 2 * padX + 4}" height="${h - 2 * padY + 4}" />
+              </clipPath>
+            </defs>
+            ${gridLines}
+            <!-- Axes -->
+            <line x1="${px(-5.2)}" y1="${py(0)}" x2="${px(5.3)}" y2="${py(0)}" stroke="${strokeAxis}" stroke-width="1.6" />
+            <line x1="${px(0)}" y1="${py(-5.2)}" x2="${px(0)}" y2="${py(5.3)}" stroke="${strokeAxis}" stroke-width="1.6" />
+            <text x="${px(5.15)}" y="${py(0) - 5}" fill="${strokeAxis}" font-family="Times New Roman, serif" font-style="italic" font-size="13" font-weight="bold">x</text>
+            <text x="${px(0) + 7}" y="${py(4.65)}" fill="${strokeAxis}" font-family="Times New Roman, serif" font-style="italic" font-size="13" font-weight="bold">y</text>
+
+            <g clip-path="url(#grund-plot-clip)">
+              <!-- Line y = kx + m (glides smoothly via requestAnimationFrame) -->
+              <line x1="${px(x1)}" y1="${py(y1)}" x2="${px(x2)}" y2="${py(y2)}" stroke="${lineStroke}" stroke-width="2.8" stroke-linecap="round" />
+
+              <!-- Exact integer lattice slope triangle (dx = 1 or 2, dy = integer) -->
+              ${showSlope ? `
+                <polyline points="${px(0)},${py(targetM)} ${px(stepX)},${py(targetM)} ${px(stepX)},${py(targetM + stepY)}" fill="none" stroke="${kColor}" stroke-width="2.2" stroke-dasharray="4 2.5" />
+                <text x="${(px(0) + px(stepX)) / 2}" y="${stepY >= 0 ? py(targetM) + 13 : py(targetM) - 5}" fill="${kColor}" text-anchor="middle" font-family="Times New Roman, serif" font-size="12" font-weight="bold">${stepX}</text>
+                <text x="${px(stepX) + 6}" y="${(py(targetM) + py(targetM + stepY)) / 2 + 4}" fill="${kColor}" font-family="Times New Roman, serif" font-size="12" font-weight="bold">${fmtInt(stepY)}</text>
+              ` : ''}
+
+              <!-- y-intercept point (0, m) -->
+              <circle cx="${px(0)}" cy="${py(animM)}" r="5" fill="${mColor}" stroke="#ffffff" stroke-width="1.6" />
+            </g>
+          </svg>
+        `;
+      }
+
+      function buildGrundVisualGuideHTML() {
+        const kIdx = getExplorerKIndex(state.explorerK);
+        const kVal = EXPLORER_K_STEPS[kIdx];
+        const mVal = state.explorerM;
+        const kFrac = explorerKToFrac(kVal);
+        const mDisp = fmtInt(mVal);
+        const atMinK = kIdx <= 0;
+        const atMaxK = kIdx >= EXPLORER_K_STEPS.length - 1;
+        const atMinM = mVal <= EXPLORER_M_MIN;
+        const atMaxM = mVal >= EXPLORER_M_MAX;
+
+        return `
+          <div class="w-full flex flex-col gap-2.5">
+            <!-- Top Larger Coordinate Visual + Tactile [ − ] [ + ] Controls Underneath -->
+            <div class="rounded-2xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 p-3 flex flex-col items-center gap-2.5">
+              <div id="grund-svg-host" class="w-full flex items-center justify-center">
+                ${buildGrundExplorerSVG(state.explorerAnimK, state.explorerAnimM, kVal, mVal)}
+              </div>
+
+              <!-- Live Equation + Matching [ − ] / [ + ] Stepper Controls Underneath -->
+              <div class="w-full flex flex-col gap-2">
+                <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-1.5 flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Testa linje:</span>
+                  <span id="grund-live-eq" class="text-lg sm:text-xl font-bold text-slate-800 dark:text-slate-100 tabular">${formatExplorerEquationHTML(kVal, mVal)}</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                  <!-- Lutning k stepper -->
+                  <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 flex items-center justify-between gap-2">
+                    <span class="font-semibold text-amber-600 dark:text-amber-400 whitespace-nowrap">Lutning <span class="math-expr"><span class="math-var">k</span></span></span>
+                    <div class="flex items-center gap-1.5">
+                      <button id="grund-k-dec" type="button" ${atMinK ? 'disabled' : ''} aria-label="Minska k"
+                        class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 hover:bg-amber-50 dark:bg-slate-800 dark:hover:bg-amber-950/50 text-slate-700 dark:text-slate-200 font-bold text-base flex items-center justify-center transition active:scale-95 disabled:opacity-35 disabled:pointer-events-none">
+                        ${MINUS}
+                      </button>
+                      <span id="grund-val-k" class="min-w-[46px] h-8 flex items-center justify-center font-bold text-sm text-amber-600 dark:text-amber-400 tabular">${fmtFracHTML(kFrac, 'frac-sm')}</span>
+                      <button id="grund-k-inc" type="button" ${atMaxK ? 'disabled' : ''} aria-label="Öka k"
+                        class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 hover:bg-amber-50 dark:bg-slate-800 dark:hover:bg-amber-950/50 text-slate-700 dark:text-slate-200 font-bold text-base flex items-center justify-center transition active:scale-95 disabled:opacity-35 disabled:pointer-events-none">
+                        +
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Skärning m stepper -->
+                  <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 flex items-center justify-between gap-2">
+                    <span class="font-semibold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">Skärning <span class="math-expr"><span class="math-var">m</span></span></span>
+                    <div class="flex items-center gap-1.5">
+                      <button id="grund-m-dec" type="button" ${atMinM ? 'disabled' : ''} aria-label="Minska m"
+                        class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 hover:bg-emerald-50 dark:bg-slate-800 dark:hover:bg-emerald-950/50 text-slate-700 dark:text-slate-200 font-bold text-base flex items-center justify-center transition active:scale-95 disabled:opacity-35 disabled:pointer-events-none">
+                        ${MINUS}
+                      </button>
+                      <span id="grund-val-m" class="math-expr min-w-[46px] h-8 flex items-center justify-center font-bold text-base text-emerald-600 dark:text-emerald-400 tabular">${mDisp}</span>
+                      <button id="grund-m-inc" type="button" ${atMaxM ? 'disabled' : ''} aria-label="Öka m"
+                        class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 hover:bg-emerald-50 dark:bg-slate-800 dark:hover:bg-emerald-950/50 text-slate-700 dark:text-slate-200 font-bold text-base flex items-center justify-center transition active:scale-95 disabled:opacity-35 disabled:pointer-events-none">
+                        +
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Neutral Descriptions Underneath the Graph Visual -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-2.5">
+                <div class="font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+                  <span class="math-expr text-base"><span class="math-var">k</span></span>
+                  <span>Lutning / riktningskoefficient</span>
+                </div>
+                <p class="text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
+                  Talet framför <span class="math-expr"><span class="math-var font-semibold">x</span></span>. Anger hur mycket <span class="math-expr"><span class="math-var">y</span></span> ändras när <span class="math-expr"><span class="math-var">x</span></span> ökar med <span class="math-expr">1</span> steg åt höger.
+                </p>
+              </div>
+
+              <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-2.5">
+                <div class="font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                  <span class="math-expr text-base"><span class="math-var">m</span></span>
+                  <span>Konstantterm / skärningspunkt</span>
+                </div>
+                <p class="text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
+                  Talet utan <span class="math-expr"><span class="math-var">x</span></span>. Anger <span class="math-expr"><span class="math-var">y</span></span>-värdet där linjen skär <span class="math-expr"><span class="math-var">y</span></span>-axeln i punkten <span class="math-expr font-semibold tabular">(0, <span class="math-var">m</span>)</span>.
+                </p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function animateExplorerToTarget() {
+        if (state.explorerAnimFrame) {
+          cancelAnimationFrame(state.explorerAnimFrame);
+          state.explorerAnimFrame = null;
+        }
+
+        const stepAnim = () => {
+          const svgHost = document.getElementById('grund-svg-host');
+          if (!svgHost) {
+            state.explorerAnimK = state.explorerK;
+            state.explorerAnimM = state.explorerM;
+            state.explorerAnimFrame = null;
+            return;
+          }
+
+          const diffK = state.explorerK - state.explorerAnimK;
+          const diffM = state.explorerM - state.explorerAnimM;
+
+          if (Math.abs(diffK) < 0.008 && Math.abs(diffM) < 0.008) {
+            state.explorerAnimK = state.explorerK;
+            state.explorerAnimM = state.explorerM;
+            svgHost.innerHTML = buildGrundExplorerSVG(state.explorerAnimK, state.explorerAnimM, state.explorerK, state.explorerM);
+            state.explorerAnimFrame = null;
+            return;
+          }
+
+          state.explorerAnimK += diffK * 0.28;
+          state.explorerAnimM += diffM * 0.28;
+          svgHost.innerHTML = buildGrundExplorerSVG(state.explorerAnimK, state.explorerAnimM, state.explorerK, state.explorerM);
+          state.explorerAnimFrame = requestAnimationFrame(stepAnim);
+        };
+
+        state.explorerAnimFrame = requestAnimationFrame(stepAnim);
+      }
+
+      function bindGrundExplorerSliders() {
+        const kDec = document.getElementById('grund-k-dec');
+        const kInc = document.getElementById('grund-k-inc');
+        const mDec = document.getElementById('grund-m-dec');
+        const mInc = document.getElementById('grund-m-inc');
+        if (!kDec || !kInc || !mDec || !mInc) return;
+
+        const syncControlsUI = () => {
+          const kIdx = getExplorerKIndex(state.explorerK);
+          const kVal = EXPLORER_K_STEPS[kIdx];
+          const mVal = state.explorerM;
+          const kFrac = explorerKToFrac(kVal);
+
+          const valKEl = document.getElementById('grund-val-k');
+          const valMEl = document.getElementById('grund-val-m');
+          const eqEl = document.getElementById('grund-live-eq');
+
+          if (valKEl) valKEl.innerHTML = fmtFracHTML(kFrac, 'frac-sm');
+          if (valMEl) valMEl.textContent = fmtInt(mVal);
+          if (eqEl) eqEl.innerHTML = formatExplorerEquationHTML(kVal, mVal);
+
+          kDec.disabled = kIdx <= 0;
+          kInc.disabled = kIdx >= EXPLORER_K_STEPS.length - 1;
+          mDec.disabled = mVal <= EXPLORER_M_MIN;
+          mInc.disabled = mVal >= EXPLORER_M_MAX;
+
+          animateExplorerToTarget();
+        };
+
+        kDec.addEventListener('click', () => {
+          const idx = getExplorerKIndex(state.explorerK);
+          if (idx > 0) {
+            state.explorerK = EXPLORER_K_STEPS[idx - 1];
+            syncControlsUI();
+          }
+        });
+
+        kInc.addEventListener('click', () => {
+          const idx = getExplorerKIndex(state.explorerK);
+          if (idx < EXPLORER_K_STEPS.length - 1) {
+            state.explorerK = EXPLORER_K_STEPS[idx + 1];
+            syncControlsUI();
+          }
+        });
+
+        mDec.addEventListener('click', () => {
+          if (state.explorerM > EXPLORER_M_MIN) {
+            state.explorerM -= 1;
+            syncControlsUI();
+          }
+        });
+
+        mInc.addEventListener('click', () => {
+          if (state.explorerM < EXPLORER_M_MAX) {
+            state.explorerM += 1;
+            syncControlsUI();
+          }
+        });
+      }
+
+      // =========================================================================
+      // 6. PRACTICE VIEW RENDERING, CANVAS POINTER INTERACTION & FORM VALIDATION
+      // =========================================================================
+      function renderPracticeVisualsOnly() {
+        const q = state.question;
+        if (!q) return;
+        const badgeEl = document.getElementById('visual-panel-badge');
+        const titleEl = document.getElementById('visual-panel-title');
+
+        if (q.type === 'grund_mc') {
+          practiceCanvasWrapper.classList.add('hidden');
+          practiceCardWrapper.classList.remove('hidden');
+          clearPointsBtn.classList.add('hidden');
+          leftTaskBanner.classList.add('hidden');
+          badgeEl.textContent = 'Begrepp';
+          titleEl.innerHTML = '<span class="math-expr"><span class="math-var">k</span> och <span class="math-var">m</span></span>';
+          practiceCardContent.innerHTML = buildGrundVisualGuideHTML();
+          bindGrundExplorerSliders();
+          return;
+        }
+
+        if (q.type === 'read_formula') {
+          practiceCanvasWrapper.classList.add('hidden');
+          practiceCardWrapper.classList.remove('hidden');
+          clearPointsBtn.classList.add('hidden');
+          leftTaskBanner.classList.add('hidden');
+          badgeEl.textContent = 'Formel';
+          titleEl.textContent = 'Räta linjens ekvation';
+          practiceCardContent.innerHTML = `
+            <div class="w-full rounded-2xl bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 p-6 sm:p-10 flex flex-col items-center justify-center gap-4 text-center">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Given ekvation</span>
+              <div class="px-7 py-5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-indigo-200 dark:border-indigo-800 shadow-sm text-3xl sm:text-4xl font-bold text-indigo-600 dark:text-indigo-400 tabular">
+                ${fmtEquationHTML(q.k, q.m, { swapped: q.swapped, sizeClass: 'frac-lg' })}
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        // Graph-based phases (2. Graf, 3. Rita, 4. Blandat)
+        practiceCardWrapper.classList.add('hidden');
+        practiceCanvasWrapper.classList.remove('hidden');
+
+        if (q.type === 'graph_to_eq_guided' || q.type === 'graph_to_eq_direct') {
+          badgeEl.textContent = 'Graf';
+          titleEl.textContent = 'Koordinatsystem';
+          clearPointsBtn.classList.add('hidden');
+          leftTaskBanner.classList.add('hidden');
+          drawCoordinatePlane(practiceCanvas, {
+            kFrac: q.k,
+            m: q.m,
+            showTriangle: state.questionSolved,
+            highlightLattice: state.questionSolved
+          });
+        } else {
+          // eq_to_graph_guided or eq_to_graph_direct
+          badgeEl.textContent = 'Rita graf';
+          titleEl.textContent = 'Koordinatsystem';
+          clearPointsBtn.classList.toggle('hidden', state.questionSolved || state.placedPoints.length === 0);
+          leftTaskBanner.classList.remove('hidden');
+          leftTaskInstruction.textContent = q.prompt;
+          leftTaskEquation.innerHTML = fmtEquationHTML(q.k, q.m, { swapped: q.swapped, sizeClass: 'frac-sm' });
+          drawCoordinatePlane(practiceCanvas, {
+            kFrac: state.questionSolved ? q.k : null,
+            m: state.questionSolved ? q.m : null,
+            userPoints: state.placedPoints,
+            guidedFirstPoint: q.type === 'eq_to_graph_guided',
+            isSolved: state.questionSolved
+          });
+        }
+      }
+
+      function renderPracticeView() {
+        const tabId = state.activeTab;
+        const tabMeta = TABS.find(t => t.id === tabId);
+        const q = state.question;
+
+        document.getElementById('phase-title').textContent = tabMeta.label;
+        renderProgressDots();
+        renderPracticeVisualsOnly();
+
+        // Phase 3 Guidad / Direkt toggle bar
+        if (tabId === 3) {
+          phase3ModeBar.classList.remove('hidden');
+          const isG = state.phase3GuidedEnabled;
+          modeGuidadBtn.className = isG
+            ? 'px-3 py-1 rounded-md text-xs font-semibold bg-indigo-600 text-white shadow-sm transition'
+            : 'px-3 py-1 rounded-md text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition';
+          modeDirektBtn.className = !isG
+            ? 'px-3 py-1 rounded-md text-xs font-semibold bg-indigo-600 text-white shadow-sm transition'
+            : 'px-3 py-1 rounded-md text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition';
+        } else {
+          phase3ModeBar.classList.add('hidden');
+        }
+
+        // Prompt box visibility (moved to left banner in eq_to_graph modes to save vertical space)
+        if (q.type === 'eq_to_graph_guided' || q.type === 'eq_to_graph_direct') {
+          questionPromptBox.classList.add('hidden');
+        } else {
+          questionPromptBox.classList.remove('hidden');
+          document.getElementById('question-prompt').innerHTML = q.prompt;
+        }
+
+        // Render inputs per question type
+        if (q.type === 'grund_mc') {
+          submitBtn.classList.add('hidden');
+          if (q.kind === 'vocab') {
+            const choices = [
+              { id: 'k', labelHTML: '<span class="math-expr text-3xl sm:text-4xl font-bold text-indigo-600 dark:text-indigo-400"><span class="math-var">k</span></span>' },
+              { id: 'm', labelHTML: '<span class="math-expr text-3xl sm:text-4xl font-bold text-indigo-600 dark:text-indigo-400"><span class="math-var">m</span></span>' }
+            ];
+            dynamicInputs.innerHTML = `
+              <div class="grid grid-cols-2 gap-3 pt-1">
+                ${choices.map(c => {
+                  const chosen = state.savedInputs.selectedMc === c.id;
+                  const isRight = c.id === q.answer;
+                  let borderCls = 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 hover:border-indigo-400 dark:hover:border-indigo-500';
+                  if (chosen && isRight) borderCls = 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/40';
+                  else if (chosen && !isRight) borderCls = 'border-rose-500 bg-rose-50/70 dark:bg-rose-950/40';
+                  return `
+                    <button type="button" data-mc-id="${c.id}" ${state.questionSolved ? 'disabled' : ''}
+                      class="grund-mc-btn h-24 rounded-2xl border-2 ${borderCls} flex items-center justify-center shadow-sm transition active:scale-98">
+                      ${c.labelHTML}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            `;
+          } else {
+            dynamicInputs.innerHTML = `
+              <div class="grid grid-cols-3 gap-2.5 pt-1">
+                ${q.options.map(opt => {
+                  const chosen = state.savedInputs.selectedMc === opt.id;
+                  let borderCls = 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 hover:border-indigo-400 dark:hover:border-indigo-500';
+                  if (chosen && opt.isCorrect) borderCls = 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/40';
+                  else if (chosen && !opt.isCorrect) borderCls = 'border-rose-500 bg-rose-50/70 dark:bg-rose-950/40';
+                  return `
+                    <button type="button" data-mc-id="${opt.id}" ${state.questionSolved ? 'disabled' : ''}
+                      class="grund-mc-btn h-24 px-2 rounded-2xl border-2 ${borderCls} flex items-center justify-center gap-1.5 text-lg sm:text-xl font-bold text-slate-800 dark:text-slate-100 shadow-sm transition active:scale-98">
+                      <span class="math-expr inline-flex items-center"><span class="math-var">k</span>&nbsp;=&nbsp;</span>
+                      ${opt.labelHTML}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            `;
+          }
+          bindGrundMcButtons();
+          return;
+        }
+
+        if (q.type === 'read_formula') {
+          dynamicInputs.innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div class="rounded-2xl border ${state.questionSolved ? 'border-emerald-300 bg-emerald-50/50 dark:border-emerald-800 dark:bg-emerald-950/30' : 'border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/50'} p-3.5 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-slate-700 dark:text-slate-200">Lutning <span class="math-expr"><span class="math-var">k</span></span></span>
+                  ${quickSymbolButtonsHTML('inp-k', ['-', '/'])}
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <label for="inp-k" class="math-text text-xl font-bold text-slate-700 dark:text-slate-200 shrink-0"><span class="math-var">k</span> =</label>
+                  <input id="inp-k" type="text" inputmode="text" value="${state.savedInputs.k || ''}" ${state.questionSolved ? 'disabled' : ''}
+                    class="math-text w-full h-12 px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xl font-bold text-center focus:outline-none focus:ring-2 focus:ring-indigo-500 tabular" />
+                </div>
+              </div>
+
+              <div class="rounded-2xl border ${state.questionSolved ? 'border-emerald-300 bg-emerald-50/50 dark:border-emerald-800 dark:bg-emerald-950/30' : 'border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/50'} p-3.5 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-slate-700 dark:text-slate-200">Konstantterm <span class="math-expr"><span class="math-var">m</span></span></span>
+                  ${quickSymbolButtonsHTML('inp-m', ['-'])}
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <label for="inp-m" class="math-text text-xl font-bold text-slate-700 dark:text-slate-200 shrink-0"><span class="math-var">m</span> =</label>
+                  <input id="inp-m" type="text" inputmode="text" value="${state.savedInputs.m || ''}" ${state.questionSolved ? 'disabled' : ''}
+                    class="math-text w-full h-12 px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xl font-bold text-center focus:outline-none focus:ring-2 focus:ring-indigo-500 tabular" />
+                </div>
+              </div>
+            </div>
+          `;
+          bindQuickInsertButtons();
+          const inpK = document.getElementById('inp-k');
+          if (inpK && !state.questionSolved) setTimeout(() => inpK.focus(), 20);
+          return;
+        }
+
+        if (q.type === 'graph_to_eq_guided') {
+          submitBtn.classList.add('hidden');
+          const s = state.stepIndex;
+          const mDone = s >= 1;
+          const kDone = s >= 2;
+          const eqDone = state.questionSolved;
+
+          dynamicInputs.innerHTML = `
+            <div class="flex flex-col gap-2.5">
+              <!-- Steg 1: Bestäm m -->
+              <div class="rounded-2xl border ${mDone ? 'border-emerald-300 bg-emerald-50/50 dark:border-emerald-800 dark:bg-emerald-950/30' : 'border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-800/60'} p-3 flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-slate-800 dark:text-slate-100">Steg 1: Bestäm <span class="math-expr"><span class="math-var">m</span></span></span>
+                  ${mDone ? '<i class="fa-solid fa-check text-emerald-600 dark:text-emerald-400"></i>' : quickSymbolButtonsHTML('inp-step-m', [MINUS])}
+                </div>
+                <div class="flex items-center gap-2">
+                  <label for="inp-step-m" class="math-text text-xl font-bold text-slate-700 dark:text-slate-200 shrink-0"><span class="math-var">m</span> =</label>
+                  <input id="inp-step-m" type="text" value="${state.savedInputs.m || ''}" ${mDone ? 'disabled' : ''}
+                    class="math-text w-full h-11 px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xl font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 tabular" />
+                  ${!mDone ? stepCheckBtnHTML() : ''}
+                </div>
+              </div>
+
+              <!-- Steg 2: Bestäm k -->
+              ${s >= 1 ? `
+                <div class="rounded-2xl border ${kDone ? 'border-emerald-300 bg-emerald-50/50 dark:border-emerald-800 dark:bg-emerald-950/30' : 'border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-800/60'} p-3 flex flex-col gap-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-bold text-slate-800 dark:text-slate-100">Steg 2: Bestäm <span class="math-expr"><span class="math-var">k</span></span></span>
+                    ${kDone ? '<i class="fa-solid fa-check text-emerald-600 dark:text-emerald-400"></i>' : quickSymbolButtonsHTML('inp-step-k', [MINUS, '/'])}
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <label for="inp-step-k" class="math-text text-xl font-bold text-slate-700 dark:text-slate-200 shrink-0"><span class="math-var">k</span> =</label>
+                    <input id="inp-step-k" type="text" value="${state.savedInputs.k || ''}" ${kDone ? 'disabled' : ''}
+                      class="math-text w-full h-11 px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xl font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 tabular" />
+                    ${!kDone ? stepCheckBtnHTML() : ''}
+                  </div>
+                  ${!kDone ? `
+                    <button id="open-k-review-btn" type="button" class="self-start text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1.5 pt-0.5">
+                      <i class="fa-solid fa-graduation-cap"></i>
+                      <span>Repetera hur man beräknar <span class="math-var">k</span></span>
+                    </button>
+                  ` : ''}
+                </div>
+              ` : ''}
+
+              <!-- Steg 3: Skriv linjens ekvation -->
+              ${s >= 2 ? `
+                <div class="rounded-2xl border ${eqDone ? 'border-emerald-300 bg-emerald-50/50 dark:border-emerald-800 dark:bg-emerald-950/30' : 'border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-800/60'} p-3 flex flex-col gap-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-bold text-slate-800 dark:text-slate-100">Steg 3: Skriv linjens ekvation</span>
+                    ${eqDone ? '<i class="fa-solid fa-check text-emerald-600 dark:text-emerald-400"></i>' : quickSymbolButtonsHTML('inp-step-eq', [MINUS, '/'])}
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <input id="inp-step-eq" type="text" value="${state.savedInputs.eq || ''}" ${eqDone ? 'disabled' : ''}
+                      class="math-text w-full h-11 px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xl font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 tabular" />
+                    ${!eqDone ? stepCheckBtnHTML() : ''}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+          bindQuickInsertButtons();
+          const revBtn = document.getElementById('open-k-review-btn');
+          if (revBtn) revBtn.addEventListener('click', openKReviewModal);
+          const focusId = s === 0 ? 'inp-step-m' : (s === 1 ? 'inp-step-k' : 'inp-step-eq');
+          const el = document.getElementById(focusId);
+          if (el && !state.questionSolved) setTimeout(() => el.focus(), 20);
+          return;
+        }
+
+        if (q.type === 'graph_to_eq_direct') {
+          dynamicInputs.innerHTML = `
+            <div class="rounded-2xl border ${state.questionSolved ? 'border-emerald-300 bg-emerald-50/50 dark:border-emerald-800 dark:bg-emerald-950/30' : 'border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/50'} p-3.5 flex flex-col gap-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-slate-700 dark:text-slate-200">Ekvation (<span class="math-expr"><span class="math-var">y</span> = <span class="math-var">kx</span> + <span class="math-var">m</span></span>)</span>
+                ${quickSymbolButtonsHTML('inp-direct-eq', [MINUS, '/'])}
+              </div>
+              <input id="inp-direct-eq" type="text" value="${state.savedInputs.eq || ''}" ${state.questionSolved ? 'disabled' : ''}
+                class="math-text w-full h-12 px-3.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xl font-bold text-center focus:outline-none focus:ring-2 focus:ring-indigo-500 tabular" />
+            </div>
+          `;
+          bindQuickInsertButtons();
+          const el = document.getElementById('inp-direct-eq');
+          if (el && !state.questionSolved) setTimeout(() => el.focus(), 20);
+          return;
+        }
+
+        if (q.type === 'eq_to_graph_direct') {
+          const pText = state.placedPoints.length === 0
+            ? 'Klicka på två punkter i koordinatsystemet för att rita linjen.'
+            : state.placedPoints.length === 1
+              ? `Markerad punkt: (${fmtInt(state.placedPoints[0].x)}, ${fmtInt(state.placedPoints[0].y)}). Klicka på en punkt till.`
+              : `Markerade punkter: (${fmtInt(state.placedPoints[0].x)}, ${fmtInt(state.placedPoints[0].y)}) och (${fmtInt(state.placedPoints[1].x)}, ${fmtInt(state.placedPoints[1].y)}).`;
+
+          dynamicInputs.innerHTML = `
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 p-3.5 text-sm font-medium text-slate-700 dark:text-slate-200 tabular">
+              ${pText}
+            </div>
+          `;
+          return;
+        }
+
+        if (q.type === 'eq_to_graph_guided') {
+          submitBtn.classList.add('hidden');
+          const s = state.stepIndex;
+          const p0 = state.placedPoints[0];
+          const p1 = state.placedPoints[1];
+
+          dynamicInputs.innerHTML = `
+            <div class="flex flex-col gap-1.5 text-sm">
+              <!-- Steg 1 -->
+              <div class="rounded-xl border ${s >= 1 ? 'border-emerald-300 bg-emerald-50/50 dark:border-emerald-800 dark:bg-emerald-950/30' : 'border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-800/60'} px-3 py-1.5 flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-bold text-slate-800 dark:text-slate-100">1. Markera startpunkten <span class="math-expr">(0, <span class="math-var">m</span>)</span> på <span class="math-expr"><span class="math-var">y</span></span>-axeln</div>
+                  ${s >= 1 && p0 ? `<div class="text-xs font-bold text-emerald-700 dark:text-emerald-400 tabular">(0, ${fmtInt(p0.y)})</div>` : ''}
+                </div>
+                ${s >= 1 ? '<i class="fa-solid fa-check text-emerald-600 dark:text-emerald-400"></i>' : (p0 ? stepCheckBtnHTML() : '')}
+              </div>
+
+              <!-- Steg 2: Bestäm k och skriv i bråkform -->
+              ${s >= 1 ? `
+                <div class="rounded-xl border ${s >= 2 ? 'border-emerald-300 bg-emerald-50/50 dark:border-emerald-800 dark:bg-emerald-950/30' : 'border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-800/60'} px-3 py-2 flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-slate-800 dark:text-slate-100">2. Bestäm <span class="math-expr"><span class="math-var">k</span></span> och skriv i bråkform</span>
+                    ${s >= 2 ? '<i class="fa-solid fa-check text-emerald-600 dark:text-emerald-400"></i>' : ''}
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5">
+                      <label for="inp-g3-k" class="math-text text-lg font-bold text-slate-700 dark:text-slate-200"><span class="math-var">k</span> =</label>
+                      <input id="inp-g3-k" type="text" value="${state.savedInputs.k || ''}" ${s >= 2 ? 'disabled' : ''}
+                        class="math-text w-16 h-9 px-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-base font-bold text-center tabular" />
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Bråk:</span>
+                      <div class="inline-flex flex-col items-center gap-1">
+                        <input id="inp-g3-frac-num" type="text" aria-label="Täljare" value="${state.savedInputs.fracNum || ''}" ${s >= 2 ? 'disabled' : ''}
+                          class="math-text w-14 h-7 px-1.5 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-bold text-center tabular" />
+                        <div class="w-16 h-[2px] bg-slate-700 dark:bg-slate-300 rounded-full"></div>
+                        <input id="inp-g3-frac-den" type="text" aria-label="Nämnare" value="${state.savedInputs.fracDen || ''}" ${s >= 2 ? 'disabled' : ''}
+                          class="math-text w-14 h-7 px-1.5 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-bold text-center tabular" />
+                      </div>
+                    </div>
+                    ${s < 2 ? stepCheckBtnHTML() : ''}
+                  </div>
+                </div>
+              ` : ''}
+
+              <!-- Steg 3 -->
+              ${s >= 2 ? `
+                <div class="rounded-xl border ${s >= 3 ? 'border-emerald-300 bg-emerald-50/50 dark:border-emerald-800 dark:bg-emerald-950/30' : 'border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-800/60'} px-3 py-1.5 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-bold text-slate-800 dark:text-slate-100">3. <span class="math-expr">Δ<span class="math-var">y</span></span>:</span>
+                    <input id="inp-g3-dy" type="text" value="${state.savedInputs.dy || ''}" ${s >= 3 ? 'disabled' : ''}
+                      class="math-text w-12 h-8 px-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-base font-bold text-center tabular" />
+                    <span class="text-xs font-semibold">steg</span>
+                    <button type="button" data-dir-group="dy" data-dir-val="up" ${s >= 3 ? 'disabled' : ''}
+                      class="g3-dir-btn px-2.5 py-1 rounded-lg text-xs font-bold border transition ${state.savedInputs.dyDir === 'up' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600'}">Uppåt</button>
+                    <button type="button" data-dir-group="dy" data-dir-val="down" ${s >= 3 ? 'disabled' : ''}
+                      class="g3-dir-btn px-2.5 py-1 rounded-lg text-xs font-bold border transition ${state.savedInputs.dyDir === 'down' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600'}">Nedåt</button>
+                  </div>
+                  ${s >= 3 ? '<i class="fa-solid fa-check text-emerald-600 dark:text-emerald-400"></i>' : stepCheckBtnHTML()}
+                </div>
+              ` : ''}
+
+              <!-- Steg 4 -->
+              ${s >= 3 ? `
+                <div class="rounded-xl border ${s >= 4 ? 'border-emerald-300 bg-emerald-50/50 dark:border-emerald-800 dark:bg-emerald-950/30' : 'border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-800/60'} px-3 py-1.5 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-bold text-slate-800 dark:text-slate-100">4. <span class="math-expr">Δ<span class="math-var">x</span></span>:</span>
+                    <input id="inp-g3-dx" type="text" value="${state.savedInputs.dx || ''}" ${s >= 4 ? 'disabled' : ''}
+                      class="math-text w-12 h-8 px-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-base font-bold text-center tabular" />
+                    <span class="text-xs font-semibold">steg</span>
+                    <button type="button" data-dir-group="dx" data-dir-val="left" ${s >= 4 ? 'disabled' : ''}
+                      class="g3-dir-btn px-2.5 py-1 rounded-lg text-xs font-bold border transition ${state.savedInputs.dxDir === 'left' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600'}">Åt vänster</button>
+                    <button type="button" data-dir-group="dx" data-dir-val="right" ${s >= 4 ? 'disabled' : ''}
+                      class="g3-dir-btn px-2.5 py-1 rounded-lg text-xs font-bold border transition ${state.savedInputs.dxDir === 'right' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600'}">Åt höger</button>
+                  </div>
+                  ${s >= 4 ? '<i class="fa-solid fa-check text-emerald-600 dark:text-emerald-400"></i>' : stepCheckBtnHTML()}
+                </div>
+              ` : ''}
+
+              <!-- Steg 5 -->
+              ${s >= 4 ? `
+                <div class="rounded-xl border ${state.questionSolved ? 'border-emerald-300 bg-emerald-50/50 dark:border-emerald-800 dark:bg-emerald-950/30' : 'border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-800/60'} px-3 py-1.5 flex items-center justify-between gap-2">
+                  <div>
+                    <div class="font-bold text-slate-800 dark:text-slate-100">5. Markera andra punkten i koordinatsystemet</div>
+                    ${state.questionSolved && p1 ? `<div class="text-xs font-bold text-emerald-700 dark:text-emerald-400 tabular">(${fmtInt(p1.x)}, ${fmtInt(p1.y)})</div>` : ''}
+                  </div>
+                  ${state.questionSolved ? '<i class="fa-solid fa-check text-emerald-600 dark:text-emerald-400"></i>' : (p1 ? stepCheckBtnHTML() : '')}
+                </div>
+              ` : ''}
+            </div>
+          `;
+
+          document.querySelectorAll('.g3-dir-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const grp = btn.dataset.dirGroup;
+              const val = btn.dataset.dirVal;
+              if (grp === 'dy') {
+                const inp = document.getElementById('inp-g3-dy');
+                if (inp) state.savedInputs.dy = inp.value;
+                state.savedInputs.dyDir = val;
+              } else {
+                const inp = document.getElementById('inp-g3-dx');
+                if (inp) state.savedInputs.dx = inp.value;
+                state.savedInputs.dxDir = val;
+              }
+              renderPracticeView();
+            });
+          });
+        }
+      }
+
+      function showFeedback(isSuccess, htmlMsg) {
+        feedbackBox.classList.remove('hidden');
+        feedbackBox.className = isSuccess
+          ? 'rounded-xl p-2.5 text-xs sm:text-sm font-medium border tabular border-emerald-300 bg-emerald-50/90 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200'
+          : 'rounded-xl p-2.5 text-xs sm:text-sm font-medium border tabular border-rose-300 bg-rose-50/90 text-rose-900 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200';
+        feedbackBox.innerHTML = isSuccess
+          ? `<div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0"></i><div>${htmlMsg}</div></div>`
+          : `<div class="flex items-start gap-2"><i class="fa-solid fa-circle-exclamation text-rose-600 dark:text-rose-400 mt-0.5 shrink-0"></i><div>${htmlMsg}</div></div>`;
+      }
+
+      function handleQuestionSolved(successHtml, awardCredit = true) {
+        state.questionSolved = true;
+        const tabId = state.activeTab;
+        const tabMeta = TABS.find(t => t.id === tabId);
+
+        if (awardCredit && state.progress[tabId] < tabMeta.target) {
+          state.progress[tabId] += 1;
+        }
+        if (state.progress[tabId] >= tabMeta.target) {
+          state.completedTabs.add(tabId);
+        }
+
+        renderPracticeView();
+        updateNav();
+        showFeedback(true, successHtml);
+
+        submitBtn.classList.add('hidden');
+        const phaseMastered = state.progress[tabId] >= tabMeta.target;
+
+        if (phaseMastered) {
+          stayPhaseBtn.classList.remove('hidden');
+          nextBtn.classList.remove('hidden');
+          if (tabId < 4) {
+            const nextLabel = TABS.find(t => t.id === tabId + 1).label;
+            nextBtn.innerHTML = `<span>Gå vidare till ${nextLabel}</span><i class="fa-solid fa-arrow-right"></i>`;
+          } else {
+            nextBtn.innerHTML = `<span>Slutför övningen</span><i class="fa-solid fa-trophy"></i>`;
+          }
+        } else {
+          stayPhaseBtn.classList.add('hidden');
+          nextBtn.classList.remove('hidden');
+          nextBtn.innerHTML = `<span>Nästa uppgift</span><i class="fa-solid fa-arrow-right"></i>`;
+        }
+      }
+
+      function bindGrundMcButtons() {
+        document.querySelectorAll('.grund-mc-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (state.questionSolved) return;
+            const q = state.question;
+            const id = btn.dataset.mcId;
+            state.savedInputs.selectedMc = id;
+            const isCorrect = q.kind === 'vocab'
+              ? id === q.answer
+              : Boolean(q.options.find(o => o.id === id)?.isCorrect);
+
+            if (isCorrect) {
+              handleQuestionSolved(`<strong>Rätt!</strong> ${q.explanation}`, true);
+            } else {
+              const penalized = applyMinusOnePenaltyIfApplicable();
+              renderPracticeView();
+              const penaltyNote = penalized ? ' <em>(−1 poäng)</em>' : '';
+              const diag = q.kind === 'vocab'
+                ? (id === 'k'
+                    ? 'Inte riktigt. <span class="math-expr"><span class="math-var">k</span></span> anger lutningen, medan <span class="math-expr"><span class="math-var">m</span></span> anger skärningen med <span class="math-expr"><span class="math-var">y</span></span>-axeln.'
+                    : 'Inte riktigt. <span class="math-expr"><span class="math-var">m</span></span> anger konstanttermen, medan <span class="math-expr"><span class="math-var">k</span></span> anger lutningen.')
+                : 'Inte riktigt. Titta på vilket tal som multipliceras med <span class="math-expr"><span class="math-var">x</span></span> (tänk på tecken och nämnare).';
+              showFeedback(false, `${diag}${penaltyNote}`);
+            }
+          });
+        });
+      }
+
+      // Form Submission & Step Checking
+      document.getElementById('answer-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (state.questionSolved) return;
+        const q = state.question;
+
+        if (q.type === 'read_formula') {
+          const rawK = document.getElementById('inp-k').value;
+          const rawM = document.getElementById('inp-m').value;
+          state.savedInputs.k = rawK;
+          state.savedInputs.m = rawM;
+
+          const pK = parseRationalInput(rawK);
+          const pM = parseRationalInput(rawM);
+
+          if (!pK || !pM) {
+            showFeedback(false, 'Fyll i både <span class="math-expr"><span class="math-var">k</span></span> och <span class="math-expr"><span class="math-var">m</span></span> som heltal eller bråk (t.ex. <span class="math-expr">1/2</span>).');
+            return;
+          }
+          if (pK.invalidDecimal || pM.invalidDecimal) {
+            showFeedback(false, 'Skriv svaret i bråkform eller heltal i stället för decimaltal (t.ex. <span class="math-expr">1/2</span>).');
+            return;
+          }
+
+          const targetM = makeFrac(q.m, 1);
+          const okK = fracEquals(pK, q.k);
+          const okM = fracEquals(pM, targetM);
+
+          if (okK && okM) {
+            handleQuestionSolved(`<strong>Rätt!</strong> I ekvationen <span class="math-expr">${fmtEquationText(q.k, q.m, q.swapped)}</span> är <span class="math-expr"><span class="math-var">k</span> = ${fmtFracText(q.k)}</span> och <span class="math-expr"><span class="math-var">m</span> = ${fmtIntHTML(q.m)}</span>.`, true);
+          } else {
+            const penalized = applyMinusOnePenaltyIfApplicable();
+            const penaltyNote = penalized ? ' <em>(−1 poäng)</em>' : '';
+            if (fracEquals(pK, targetM) && fracEquals(pM, q.k)) {
+              showFeedback(false, `Du har förväxlat <span class="math-expr"><span class="math-var">k</span></span> och <span class="math-expr"><span class="math-var">m</span></span>. <span class="math-expr"><span class="math-var">k</span></span> står alltid framför <span class="math-expr"><span class="math-var">x</span></span>, även när termerna byter plats.${penaltyNote}`);
+            } else if (!okK && fracEquals(pK, makeFrac(-q.k.num, q.k.den))) {
+              showFeedback(false, `Kontrollera tecknet på <span class="math-expr"><span class="math-var">k</span></span> — minustecknet framför termen hör ihop med <span class="math-expr"><span class="math-var">k</span></span>.${penaltyNote}`);
+            } else if (!okM && fracEquals(pM, makeFrac(-q.m, 1))) {
+              showFeedback(false, `Kontrollera tecknet på <span class="math-expr"><span class="math-var">m</span></span> — minustecknet framför konstanttermen hör ihop med <span class="math-expr"><span class="math-var">m</span></span>.${penaltyNote}`);
+            } else if (!okK && q.isUnitK && pK.num === 0) {
+              showFeedback(false, `När det står <span class="math-expr"><span class="math-var">x</span></span> eller <span class="math-expr">−<span class="math-var">x</span></span> är den osynliga ettan <span class="math-expr">1</span> eller <span class="math-expr">−1</span>, inte <span class="math-expr">0</span>.${penaltyNote}`);
+            } else {
+              showFeedback(false, `Inte riktigt. <span class="math-expr"><span class="math-var">k</span></span> är koefficienten framför <span class="math-expr"><span class="math-var">x</span></span> och <span class="math-expr"><span class="math-var">m</span></span> är konstanttermen utan <span class="math-expr"><span class="math-var">x</span></span>.${penaltyNote}`);
+            }
+          }
+          return;
+        }
+
+        if (q.type === 'graph_to_eq_guided') {
+          if (state.stepIndex === 0) {
+            const rawM = document.getElementById('inp-step-m').value;
+            state.savedInputs.m = rawM;
+            const pM = parseRationalInput(rawM);
+            if (!pM || pM.invalidDecimal) {
+              showFeedback(false, 'Ange <span class="math-expr"><span class="math-var">m</span></span> som ett heltal där linjen skär <span class="math-expr"><span class="math-var">y</span></span>-axeln.');
+              return;
+            }
+            if (fracEquals(pM, makeFrac(q.m, 1))) {
+              state.stepIndex = 1;
+              renderPracticeView();
+              showFeedback(true, `Rätt! Linjen skär <span class="math-expr"><span class="math-var">y</span></span>-axeln i punkten <span class="math-expr">(0, ${fmtInt(q.m)})</span>, alltså är <span class="math-expr"><span class="math-var">m</span> = ${fmtInt(q.m)}</span>.`);
+            } else {
+              const penalized = applyMinusOnePenaltyIfApplicable();
+              showFeedback(false, `Inte riktigt. Läs av var linjen korsar den lodräta <span class="math-expr"><span class="math-var">y</span></span>-axeln (där <span class="math-expr"><span class="math-var">x</span> = 0</span>).${penalized ? ' <em>(−1 poäng)</em>' : ''}`);
+            }
+            return;
+          }
+
+          if (state.stepIndex === 1) {
+            const rawK = document.getElementById('inp-step-k').value;
+            state.savedInputs.k = rawK;
+            const pK = parseRationalInput(rawK);
+            if (!pK || pK.invalidDecimal) {
+              showFeedback(false, 'Ange <span class="math-expr"><span class="math-var">k</span></span> som heltal eller bråk i enklaste form (t.ex. <span class="math-expr">1/2</span>).');
+              return;
+            }
+            if (fracEquals(pK, q.k)) {
+              state.stepIndex = 2;
+              renderPracticeView();
+              showFeedback(true, `Rätt! <span class="math-expr"><span class="math-var">k</span> = ${fmtFracText(q.k)}</span>.`);
+            } else {
+              const penalized = applyMinusOnePenaltyIfApplicable();
+              if (q.k.num !== 0 && fracEquals(pK, makeFrac(q.k.den, q.k.num))) {
+                showFeedback(false, `Det ser ut som <span class="math-expr">Δ<span class="math-var">x</span> / Δ<span class="math-var">y</span></span>. Kom ihåg att <span class="math-expr"><span class="math-var">k</span> = Δ<span class="math-var">y</span> / Δ<span class="math-var">x</span></span> (höjdskillnad delat med sidled).${penalized ? ' <em>(−1 poäng)</em>' : ''}`);
+              } else if (fracEquals(pK, makeFrac(-q.k.num, q.k.den))) {
+                showFeedback(false, `Kontrollera tecknet: lutar linjen uppåt (<span class="math-expr"><span class="math-var">k</span> > 0</span>) eller nedåt (<span class="math-expr"><span class="math-var">k</span> < 0</span>) åt höger?${penalized ? ' <em>(−1 poäng)</em>' : ''}`);
+              } else {
+                showFeedback(false, `Inte riktigt. Välj två tydliga rutkryss på linjen och beräkna <span class="math-expr"><span class="math-var">k</span> = Δ<span class="math-var">y</span> / Δ<span class="math-var">x</span></span>.${penalized ? ' <em>(−1 poäng)</em>' : ''}`);
+              }
+            }
+            return;
+          }
+
+          if (state.stepIndex === 2) {
+            const rawEq = document.getElementById('inp-step-eq').value;
+            state.savedInputs.eq = rawEq;
+            const parsed = parseLinearEquation(rawEq);
+            if (!parsed.valid) {
+              showFeedback(false, 'Skriv hela ekvationen på formen <span class="math-expr"><span class="math-var">y</span> = <span class="math-var">kx</span> + <span class="math-var">m</span></span> (använd bråk i stället för decimaltal).');
+              return;
+            }
+            if (fracEquals(parsed.kFrac, q.k) && fracEquals(parsed.mFrac, makeFrac(q.m, 1))) {
+              handleQuestionSolved(`<strong>Snyggt!</strong> Linjens ekvation är <span class="math-expr">${fmtEquationText(q.k, q.m)}</span>.`, true);
+            } else {
+              const penalized = applyMinusOnePenaltyIfApplicable();
+              showFeedback(false, `Kontrollera att både <span class="math-expr"><span class="math-var">k</span> = ${fmtFracText(q.k)}</span> och <span class="math-expr"><span class="math-var">m</span> = ${fmtInt(q.m)}</span> finns med i ekvationen <span class="math-expr"><span class="math-var">y</span> = <span class="math-var">kx</span> + <span class="math-var">m</span></span>.${penalized ? ' <em>(−1 poäng)</em>' : ''}`);
+            }
+            return;
+          }
+        }
+
+        if (q.type === 'graph_to_eq_direct') {
+          const rawEq = document.getElementById('inp-direct-eq').value;
+          state.savedInputs.eq = rawEq;
+          const parsed = parseLinearEquation(rawEq);
+          if (!parsed.valid) {
+            showFeedback(false, 'Skriv ekvationen på formen <span class="math-expr"><span class="math-var">y</span> = <span class="math-var">kx</span> + <span class="math-var">m</span></span> med heltal eller bråk.');
+            return;
+          }
+          const targetM = makeFrac(q.m, 1);
+          if (fracEquals(parsed.kFrac, q.k) && fracEquals(parsed.mFrac, targetM)) {
+            handleQuestionSolved(`<strong>Rätt!</strong> Linjens ekvation är <span class="math-expr">${fmtEquationText(q.k, q.m)}</span>.`, true);
+          } else {
+            const penalized = applyMinusOnePenaltyIfApplicable();
+            const penaltyNote = penalized ? ' <em>(−1 poäng)</em>' : '';
+            if (!fracEquals(parsed.mFrac, targetM)) {
+              showFeedback(false, `Kontrollera skärningen med <span class="math-expr"><span class="math-var">y</span></span>-axeln (<span class="math-expr"><span class="math-var">m</span></span>-värdet) i grafen.${penaltyNote}`);
+            } else if (fracEquals(parsed.kFrac, makeFrac(-q.k.num, q.k.den))) {
+              showFeedback(false, `Kontrollera lutningens tecken: lutar linjen uppåt eller nedåt när <span class="math-expr"><span class="math-var">x</span></span> ökar?${penaltyNote}`);
+            } else {
+              showFeedback(false, `Lutningen <span class="math-expr"><span class="math-var">k</span> = Δ<span class="math-var">y</span> / Δ<span class="math-var">x</span></span> stämmer inte med grafen.${penaltyNote}`);
+            }
+          }
+          return;
+        }
+
+        if (q.type === 'eq_to_graph_direct') {
+          if (state.placedPoints.length < 2) {
+            showFeedback(false, 'Markera två punkter i koordinatsystemet innan du kontrollerar svaret.');
+            return;
+          }
+          const [p1, p2] = state.placedPoints;
+          if (p1.x === p2.x && p1.y === p2.y) {
+            showFeedback(false, 'De två punkterna måste ligga på olika platser.');
+            return;
+          }
+          const onLine = (pt) => pt.y * q.k.den === q.k.num * pt.x + q.m * q.k.den;
+          if (onLine(p1) && onLine(p2)) {
+            handleQuestionSolved(`<strong>Snyggt ritat!</strong> Med <span class="math-expr"><span class="math-var">m</span> = ${fmtInt(q.m)}</span> och <span class="math-expr"><span class="math-var">k</span> = ${fmtFracText(q.k)}</span> går linjen genom de markerade punkterna.`, true);
+          } else {
+            const penalized = applyMinusOnePenaltyIfApplicable();
+            const penaltyNote = penalized ? ' <em>(−1 poäng)</em>' : '';
+            const hasYIntercept = state.placedPoints.some(pt => pt.x === 0 && pt.y === q.m);
+            if (!hasYIntercept) {
+              showFeedback(false, `Börja gärna i skärningspunkten med <span class="math-expr"><span class="math-var">y</span></span>-axeln: <span class="math-expr">(0, ${fmtInt(q.m)})</span>.${penaltyNote}`);
+            } else {
+              showFeedback(false, `Startpunkten stämmer, men lutningen <span class="math-expr"><span class="math-var">k</span> = ${fmtFracText(q.k)}</span> betyder <span class="math-expr">${fmtInt(q.k.den)}</span> steg åt höger och <span class="math-expr">${fmtInt(Math.abs(q.k.num))}</span> steg ${q.k.num >= 0 ? 'uppåt' : 'nedåt'}.${penaltyNote}`);
+            }
+          }
+          return;
+        }
+
+        if (q.type === 'eq_to_graph_guided') {
+          if (state.stepIndex === 0) {
+            const p0 = state.placedPoints[0];
+            if (!p0) {
+              showFeedback(false, 'Klicka på punkten <span class="math-expr">(0, <span class="math-var">m</span>)</span> på <span class="math-expr"><span class="math-var">y</span></span>-axeln i koordinatsystemet.');
+              return;
+            }
+            if (p0.x === 0 && p0.y === q.m) {
+              state.stepIndex = 1;
+              renderPracticeView();
+              showFeedback(true, `Rätt! Startpunkten är <span class="math-expr">(0, ${fmtInt(q.m)})</span>.`);
+            } else {
+              showFeedback(false, `Inte riktigt. Startpunkten ligger på <span class="math-expr"><span class="math-var">y</span></span>-axeln (<span class="math-expr"><span class="math-var">x</span> = 0</span>) vid <span class="math-expr"><span class="math-var">y</span> = ${fmtInt(q.m)}</span>.`);
+            }
+            return;
+          }
+
+          if (state.stepIndex === 1) {
+            const rawK = document.getElementById('inp-g3-k').value;
+            const rawNum = document.getElementById('inp-g3-frac-num').value;
+            const rawDen = document.getElementById('inp-g3-frac-den').value;
+            state.savedInputs.k = rawK;
+            state.savedInputs.fracNum = rawNum;
+            state.savedInputs.fracDen = rawDen;
+
+            const pK = parseRationalInput(rawK);
+            const pNum = parseRationalInput(rawNum);
+            const pDen = parseRationalInput(rawDen);
+
+            if (!pK || pK.invalidDecimal || !fracEquals(pK, q.k)) {
+              showFeedback(false, 'Läs av <span class="math-expr"><span class="math-var">k</span></span> (koefficienten framför <span class="math-expr"><span class="math-var">x</span></span>) i rutan till vänster.');
+              return;
+            }
+            if (!pNum || !pDen || pNum.den !== 1 || pDen.den !== 1 || pDen.num === 0) {
+              showFeedback(false, 'Fyll i heltal i både täljare och nämnare i bråket till höger (t.ex. <span class="math-expr">3</span> och <span class="math-expr">1</span>).');
+              return;
+            }
+            const userFrac = makeFrac(pNum.num, pDen.num);
+            if (!fracEquals(userFrac, q.k)) {
+              showFeedback(false, `Bråket <span class="math-expr">${fmtIntHTML(pNum.num)}/${fmtIntHTML(pDen.num)}</span> motsvarar inte <span class="math-expr"><span class="math-var">k</span> = ${fmtFracText(q.k)}</span>.`);
+              return;
+            }
+
+            state.savedInputs.parsedFracNum = pNum.num;
+            state.savedInputs.parsedFracDen = pDen.num;
+            state.stepIndex = 2;
+            renderPracticeView();
+            showFeedback(true, `Rätt! <span class="math-expr"><span class="math-var">k</span> = ${fmtFracText(q.k)}</span> skrivs som <span class="math-expr">${fmtIntHTML(pNum.num)}/${fmtIntHTML(pDen.num)}</span>, vilket ger <span class="math-expr">${Math.abs(pNum.num)}</span> steg i <span class="math-expr"><span class="math-var">y</span></span>-led och <span class="math-expr">${Math.abs(pDen.num)}</span> steg i <span class="math-expr"><span class="math-var">x</span></span>-led.`);
+            return;
+          }
+
+          if (state.stepIndex === 2) {
+            const rawDy = document.getElementById('inp-g3-dy').value;
+            state.savedInputs.dy = rawDy;
+            const pDy = parseRationalInput(rawDy);
+            const fracNum = state.savedInputs.parsedFracNum ?? q.k.num;
+            const fracDen = state.savedInputs.parsedFracDen ?? q.k.den;
+            const expectedSteps = Math.abs(fracNum);
+            const expectedDir = fracNum >= 0 ? 'up' : 'down';
+            if (!pDy || pDy.den !== 1 || Math.abs(pDy.num) !== expectedSteps || state.savedInputs.dyDir !== expectedDir) {
+              showFeedback(false, `Täljaren i <span class="math-expr"><span class="math-var">k</span> = ${fmtIntHTML(fracNum)}/${fmtIntHTML(fracDen)}</span> visar hur många steg du går i <span class="math-expr"><span class="math-var">y</span></span>-led och åt vilket håll (uppåt om positivt, nedåt om negativt).`);
+              return;
+            }
+            state.stepIndex = 3;
+            renderPracticeView();
+            showFeedback(true, `Rätt! <span class="math-expr">${expectedSteps}</span> steg ${expectedDir === 'up' ? 'uppåt' : 'nedåt'}.`);
+            return;
+          }
+
+          if (state.stepIndex === 3) {
+            const rawDx = document.getElementById('inp-g3-dx').value;
+            state.savedInputs.dx = rawDx;
+            const pDx = parseRationalInput(rawDx);
+            const fracNum = state.savedInputs.parsedFracNum ?? q.k.num;
+            const fracDen = state.savedInputs.parsedFracDen ?? q.k.den;
+            const expectedDx = Math.abs(fracDen);
+            const expectedDir = fracDen >= 0 ? 'right' : 'left';
+            if (!pDx || pDx.den !== 1 || Math.abs(pDx.num) !== expectedDx || state.savedInputs.dxDir !== expectedDir) {
+              showFeedback(false, `Nämnaren i <span class="math-expr"><span class="math-var">k</span> = ${fmtIntHTML(fracNum)}/${fmtIntHTML(fracDen)}</span> anger <span class="math-expr">${expectedDx}</span> steg ${expectedDir === 'right' ? 'åt höger' : 'åt vänster'}.`);
+              return;
+            }
+            state.stepIndex = 4;
+            renderPracticeView();
+            showFeedback(true, `Rätt! <span class="math-expr">${expectedDx}</span> steg ${expectedDir === 'right' ? 'åt höger' : 'åt vänster'}.`);
+            return;
+          }
+
+          if (state.stepIndex === 2) {
+            const rawDy = document.getElementById('inp-g3-dy').value;
+            state.savedInputs.dy = rawDy;
+            const pDy = parseRationalInput(rawDy);
+            const expectedSteps = Math.abs(q.k.num);
+            const expectedDir = q.k.num >= 0 ? 'up' : 'down';
+            if (!pDy || pDy.den !== 1 || Math.abs(pDy.num) !== expectedSteps || state.savedInputs.dyDir !== expectedDir) {
+              showFeedback(false, `Täljaren i <span class="math-expr"><span class="math-var">k</span> = ${fmtInt(q.k.num)}/${fmtInt(q.k.den)}</span> visar hur många steg du går i <span class="math-expr"><span class="math-var">y</span></span>-led och åt vilket håll (uppåt om positivt, nedåt om negativt).`);
+              return;
+            }
+            state.stepIndex = 3;
+            renderPracticeView();
+            showFeedback(true, `Rätt! <span class="math-expr">${expectedSteps}</span> steg ${expectedDir === 'up' ? 'uppåt' : 'nedåt'}.`);
+            return;
+          }
+
+          if (state.stepIndex === 3) {
+            const rawDx = document.getElementById('inp-g3-dx').value;
+            state.savedInputs.dx = rawDx;
+            const pDx = parseRationalInput(rawDx);
+            const expectedDx = q.k.den;
+            if (!pDx || pDx.den !== 1 || pDx.num !== expectedDx || state.savedInputs.dxDir !== 'right') {
+              showFeedback(false, `Nämnaren i <span class="math-expr"><span class="math-var">k</span> = ${fmtInt(q.k.num)}/${fmtInt(q.k.den)}</span> anger <span class="math-expr">${expectedDx}</span> steg åt höger.`);
+              return;
+            }
+            state.stepIndex = 4;
+            renderPracticeView();
+            showFeedback(true, `Rätt! <span class="math-expr">${expectedDx}</span> steg åt höger.`);
+            return;
+          }
+
+          if (state.stepIndex === 4) {
+            const p1 = state.placedPoints[1];
+            if (!p1) {
+              showFeedback(false, 'Klicka på den andra punkten i koordinatsystemet.');
+              return;
+            }
+            const onLine = p1.x !== 0 && p1.y * q.k.den === q.k.num * p1.x + q.m * q.k.den;
+            if (onLine) {
+              handleQuestionSolved(
+                `<strong>Snyggt ritat!</strong> Med <span class="math-expr"><span class="math-var">m</span> = ${fmtInt(q.m)}</span> och <span class="math-expr"><span class="math-var">k</span> = ${fmtFracText(q.k)}</span> går linjen genom <span class="math-expr">(0, ${fmtInt(q.m)})</span> och <span class="math-expr">(${fmtInt(p1.x)}, ${fmtInt(p1.y)})</span>.<br><span class="text-xs opacity-80">(Löst i Guidad-läge — byt till Direkt för att samla poäng.)</span>`,
+                false
+              );
+            } else {
+              showFeedback(false, `Utgå från <span class="math-expr">(0, ${fmtInt(q.m)})</span>, gå <span class="math-expr">${q.k.den}</span> steg åt höger och <span class="math-expr">${Math.abs(q.k.num)}</span> steg ${q.k.num >= 0 ? 'uppåt' : 'nedåt'}.`);
+            }
+          }
+        }
+      });
+
+      // Canvas Pointer Events for Plotting & Dragging Lattice Points
+      function canvasPosToGrid(evt) {
+        const tf = practiceCanvas._coordTransform;
+        if (!tf) return null;
+        const pos = getPointerPos(practiceCanvas, evt);
+        const gx = Math.round(tf.toMathX(pos.x));
+        const gy = Math.round(tf.toMathY(pos.y));
+        if (Math.abs(gx) > 6 || Math.abs(gy) > 6) return null;
+        return { x: gx, y: gy };
+      }
+
+      practiceCanvas.addEventListener('pointerdown', (e) => {
+        const q = state.question;
+        if (!q || (q.type !== 'eq_to_graph_direct' && q.type !== 'eq_to_graph_guided')) return;
+        if (state.questionSolved) return;
+        if (q.type === 'eq_to_graph_guided' && state.stepIndex !== 0 && state.stepIndex !== 4) return;
+
+        const gridPt = canvasPosToGrid(e);
+        if (!gridPt) return;
+
+        if (q.type === 'eq_to_graph_guided') {
+          if (state.stepIndex === 0) {
+            state.placedPoints = [gridPt];
+          } else if (state.stepIndex === 4) {
+            if (gridPt.x === state.placedPoints[0].x && gridPt.y === state.placedPoints[0].y) return;
+            state.placedPoints = [state.placedPoints[0], gridPt];
+          }
+          renderPracticeView();
+          return;
+        }
+
+        // Direct plotting mode: drag existing handle or add/replace up to 2 points
+        const existingIdx = state.placedPoints.findIndex(pt => pt.x === gridPt.x && pt.y === gridPt.y);
+        if (existingIdx !== -1) {
+          state.draggingPointIdx = existingIdx;
+          practiceCanvas.setPointerCapture(e.pointerId);
+        } else if (state.placedPoints.length < 2) {
+          state.placedPoints.push(gridPt);
+          state.draggingPointIdx = state.placedPoints.length - 1;
+          practiceCanvas.setPointerCapture(e.pointerId);
+        } else {
+          state.placedPoints[1] = gridPt;
+          state.draggingPointIdx = 1;
+          practiceCanvas.setPointerCapture(e.pointerId);
+        }
+        renderPracticeView();
+      });
+
+      practiceCanvas.addEventListener('pointermove', (e) => {
+        if (state.draggingPointIdx === null || state.questionSolved) return;
+        const gridPt = canvasPosToGrid(e);
+        if (!gridPt) return;
+        const otherIdx = 1 - state.draggingPointIdx;
+        if (state.placedPoints[otherIdx] && state.placedPoints[otherIdx].x === gridPt.x && state.placedPoints[otherIdx].y === gridPt.y) {
+          return;
+        }
+        state.placedPoints[state.draggingPointIdx] = gridPt;
+        renderPracticeView();
+      });
+
+      practiceCanvas.addEventListener('pointerup', () => {
+        state.draggingPointIdx = null;
+      });
+
+      clearPointsBtn.addEventListener('click', () => {
+        if (state.questionSolved) return;
+        if (state.question?.type === 'eq_to_graph_guided' && state.stepIndex >= 4) {
+          state.placedPoints = [state.placedPoints[0]];
+        } else {
+          state.placedPoints = [];
+        }
+        renderPracticeView();
+      });
+
+      modeGuidadBtn.addEventListener('click', () => {
+        if (state.phase3GuidedEnabled) return;
+        state.phase3GuidedEnabled = true;
+        loadPracticeQuestion(3);
+      });
+
+      modeDirektBtn.addEventListener('click', () => {
+        if (!state.phase3GuidedEnabled) return;
+        state.phase3GuidedEnabled = false;
+        loadPracticeQuestion(3);
+      });
+
+      stayPhaseBtn.addEventListener('click', () => {
+        loadPracticeQuestion(state.activeTab);
+      });
+
+      nextBtn.addEventListener('click', () => {
+        const tabId = state.activeTab;
+        const tabMeta = TABS.find(t => t.id === tabId);
+        const phaseMastered = state.progress[tabId] >= tabMeta.target;
+
+        if (phaseMastered) {
+          if (tabId < 4) {
+            switchTab(tabId + 1);
+          } else {
+            showCompletionScreen();
+          }
+        } else {
+          loadPracticeQuestion(tabId);
+        }
+      });
+
+      // =========================================================================
+      // 7. NAVIGATION BAR & UNGRADED K-REVIEW MODAL
+      // =========================================================================
+      function updateNav() {
+        const tabBar = document.getElementById('tab-bar');
+        tabBar.innerHTML = TABS.map(tab => {
+          const isActive = state.activeTab === tab.id && document.getElementById('view-complete').classList.contains('hidden');
+          const isDone = state.completedTabs.has(tab.id);
+          return `
+            <button type="button" data-tab-id="${tab.id}"
+              class="phase-tab-btn px-2.5 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition ${
+                isActive
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : isDone
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800 hover:bg-emerald-100'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+              }">
+              <span>${tab.label}</span>
+              ${isDone && !isActive ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}
+            </button>
+          `;
+        }).join('');
+
+        document.querySelectorAll('.phase-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            switchTab(Number(btn.dataset.tabId));
+          });
+        });
+      }
+
+      const K_REVIEW_PROBLEMS = [
+        { k: makeFrac(2, 1), m: -1 },
+        { k: makeFrac(1, 2), m: 1 },
+        { k: makeFrac(-3, 2), m: 3 },
+        { k: makeFrac(-1, 3), m: 2 }
+      ];
+
+      const kReviewModal = document.getElementById('k-review-modal');
+      const krCanvas = document.getElementById('kr-canvas');
+
+      function drawKReviewCanvas() {
+        const prob = K_REVIEW_PROBLEMS[state.kReview.problemIdx % K_REVIEW_PROBLEMS.length];
+        drawCoordinatePlane(krCanvas, {
+          kFrac: prob.k,
+          m: prob.m,
+          showTriangle: state.kReview.step >= 2,
+          highlightLattice: state.kReview.step >= 2,
+          userPoints: state.kReview.selectedPts
+        });
+      }
+
+      function renderKReviewModal() {
+        const kr = state.kReview;
+        const prob = K_REVIEW_PROBLEMS[kr.problemIdx % K_REVIEW_PROBLEMS.length];
+        const stepsContainer = document.getElementById('kr-steps-container');
+        const krFeedback = document.getElementById('kr-feedback');
+        const krActions = document.getElementById('kr-actions');
+
+        stepsContainer.innerHTML = `
+          <div class="rounded-xl border ${kr.step > 1 ? 'border-emerald-300 bg-emerald-50/40 dark:border-emerald-800' : 'border-indigo-200 dark:border-indigo-800'} p-3">
+            <div class="text-xs sm:text-sm font-bold">1. Välj två rutkryss på linjen</div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5 tabular">
+              ${kr.selectedPts.length === 0 ? 'Klicka på en punkt där linjen korsar rutnätet.' : kr.selectedPts.length === 1 ? `Första punkten: (${fmtInt(kr.selectedPts[0].x)}, ${fmtInt(kr.selectedPts[0].y)}). Välj en punkt till.` : `Valda punkter: (${fmtInt(kr.selectedPts[0].x)}, ${fmtInt(kr.selectedPts[0].y)}) och (${fmtInt(kr.selectedPts[1].x)}, ${fmtInt(kr.selectedPts[1].y)}).`}
+            </p>
+          </div>
+
+          <div class="rounded-xl border ${kr.step > 2 ? 'border-emerald-300 bg-emerald-50/40 dark:border-emerald-800' : 'border-slate-200 dark:border-slate-700'} p-3">
+            <div class="text-xs sm:text-sm font-bold">2. Läs av <span class="math-expr">Δ<span class="math-var">y</span></span> och <span class="math-expr">Δ<span class="math-var">x</span></span> mellan punkterna</div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+              När vi går åt höger (<span class="math-expr">Δ<span class="math-var">x</span> > 0</span>) ändras <span class="math-expr"><span class="math-var">y</span></span> med <span class="math-expr">Δ<span class="math-var">y</span></span>.
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3 flex flex-col gap-2">
+            <div class="text-xs sm:text-sm font-bold">3. Beräkna <span class="math-expr"><span class="math-var">k</span> = Δ<span class="math-var">y</span> / Δ<span class="math-var">x</span></span></div>
+            <div class="flex items-center gap-2">
+              <label for="kr-k-input" class="math-text text-lg font-bold"><span class="math-var">k</span> =</label>
+              <input id="kr-k-input" type="text" placeholder="t.ex. 1/2" class="math-text h-10 px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-lg font-bold w-32 tabular" />
+              <button id="kr-check-btn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Kontrollera</button>
+            </div>
+          </div>
+        `;
+
+        krActions.innerHTML = `
+          <button id="kr-next-example-btn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 text-xs font-semibold transition">
+            Nytt exempel i repetitionen
+          </button>
+        `;
+
+        drawKReviewCanvas();
+
+        document.getElementById('kr-check-btn').addEventListener('click', () => {
+          const parsed = parseRationalInput(document.getElementById('kr-k-input').value);
+          krFeedback.classList.remove('hidden');
+          if (parsed && !parsed.invalidDecimal && fracEquals(parsed, prob.k)) {
+            kr.step = 3;
+            drawKReviewCanvas();
+            krFeedback.className = 'rounded-xl px-3 py-2 text-xs sm:text-sm font-medium border tabular border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200';
+            krFeedback.innerHTML = `Rätt! <span class="math-expr"><span class="math-var">k</span> = ${fmtFracText(prob.k)}</span>.`;
+          } else {
+            krFeedback.className = 'rounded-xl px-3 py-2 text-xs sm:text-sm font-medium border tabular border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200';
+            krFeedback.innerHTML = `Inte riktigt. Räkna stegen i <span class="math-expr"><span class="math-var">y</span></span>-led och dela med stegen i <span class="math-expr"><span class="math-var">x</span></span>-led (<span class="math-expr">Δ<span class="math-var">y</span> / Δ<span class="math-var">x</span></span>).`;
+          }
+        });
+
+        document.getElementById('kr-next-example-btn').addEventListener('click', () => {
+          kr.problemIdx += 1;
+          kr.selectedPts = [];
+          kr.step = 1;
+          krFeedback.classList.add('hidden');
+          renderKReviewModal();
+        });
+      }
+
+      function openKReviewModal() {
+        state.kReview.open = true;
+        state.kReview.selectedPts = [];
+        state.kReview.step = 1;
+        document.getElementById('kr-feedback').classList.add('hidden');
+        kReviewModal.classList.remove('hidden');
+        renderKReviewModal();
+      }
+
+      document.getElementById('close-k-review-btn').addEventListener('click', () => {
+        state.kReview.open = false;
+        kReviewModal.classList.add('hidden');
+      });
+
+      document.getElementById('kr-reset-drawing-btn').addEventListener('click', () => {
+        state.kReview.selectedPts = [];
+        state.kReview.step = 1;
+        document.getElementById('kr-feedback').classList.add('hidden');
+        renderKReviewModal();
+      });
+
+      krCanvas.addEventListener('pointerdown', (e) => {
+        const tf = krCanvas._coordTransform;
+        if (!tf) return;
+        const pos = getPointerPos(krCanvas, e);
+        const gx = Math.round(tf.toMathX(pos.x));
+        const gy = Math.round(tf.toMathY(pos.y));
+        if (Math.abs(gx) > 6 || Math.abs(gy) > 6) return;
+
+        const prob = K_REVIEW_PROBLEMS[state.kReview.problemIdx % K_REVIEW_PROBLEMS.length];
+        if (gy * prob.k.den !== prob.k.num * gx + prob.m * prob.k.den) return;
+
+        if (state.kReview.selectedPts.length >= 2) {
+          state.kReview.selectedPts = [{ x: gx, y: gy }];
+          state.kReview.step = 1;
+        } else if (!state.kReview.selectedPts.some(p => p.x === gx && p.y === gy)) {
+          state.kReview.selectedPts.push({ x: gx, y: gy });
+          if (state.kReview.selectedPts.length === 2) {
+            state.kReview.step = 2;
+          }
+        }
+        renderKReviewModal();
+      });
+
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+        document.getElementById('view-practice').classList.remove('hidden');
+        document.getElementById('view-complete').classList.add('hidden');
+        updateNav();
+        loadPracticeQuestion(tabId);
+      }
+
+      function showCompletionScreen() {
+        document.getElementById('view-practice').classList.add('hidden');
+        document.getElementById('view-complete').classList.remove('hidden');
+        updateNav();
+      }
+
+      document.getElementById('restart-all-btn').addEventListener('click', () => {
+        state.progress = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 };
+        state.qCounter = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 };
+        state.completedTabs.clear();
+        switchTab(0);
+      });
+
+      // Floating Pull-Down Rules / Formelblad Panel
+      const rulesToggleBtn = document.getElementById('rules-toggle-btn');
+      const rulesPanel = document.getElementById('rules-panel');
+      const rulesChevron = document.getElementById('rules-chevron');
+      const rulesCloseBtn = document.getElementById('rules-close-btn');
+
+      function setRulesOpen(open) {
+        rulesPanel.classList.toggle('hidden', !open);
+        rulesToggleBtn.setAttribute('aria-expanded', String(open));
+        rulesChevron.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+      }
+
+      rulesToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !rulesPanel.classList.contains('hidden');
+        setRulesOpen(!isOpen);
+      });
+
+      rulesCloseBtn.addEventListener('click', () => setRulesOpen(false));
+
+      document.addEventListener('click', (e) => {
+        if (!rulesPanel.classList.contains('hidden') && !rulesPanel.contains(e.target) && !rulesToggleBtn.contains(e.target)) {
+          setRulesOpen(false);
+        }
+      });
+
+      // =========================================================================
+      // 8. SILENT KEYBOARD SHORTCUTS (SHIFT + F, SHIFT + L)
+      // =========================================================================
+      window.addEventListener('keydown', (e) => {
+        if (!e.shiftKey) return;
+        const key = e.key.toUpperCase();
+
+        if (key === 'F') {
+          e.preventDefault();
+          const tabId = state.activeTab;
+          const tabMeta = TABS.find(t => t.id === tabId);
+          if (tabMeta) {
+            state.progress[tabId] = Math.min(tabMeta.target, state.progress[tabId] + 1);
+            if (state.progress[tabId] >= tabMeta.target) {
+              state.completedTabs.add(tabId);
+              if (tabId < 4) {
+                switchTab(tabId + 1);
+              } else {
+                showCompletionScreen();
+              }
+            } else {
+              loadPracticeQuestion(tabId);
+            }
+          }
+        } else if (key === 'L') {
+          e.preventDefault();
+          if (state.activeTab < 4) {
+            const tabMeta = TABS.find(t => t.id === state.activeTab);
+            if (tabMeta) {
+              state.progress[state.activeTab] = tabMeta.target;
+              state.completedTabs.add(state.activeTab);
+            }
+            switchTab(state.activeTab + 1);
+          } else {
+            state.progress[4] = TABS[4].target;
+            state.completedTabs.add(4);
+            showCompletionScreen();
+          }
+        }
+      });
+
+      // =========================================================================
+      // 9. THEME TOGGLE & RESPONSIVE CANVAS RESIZING
+      // =========================================================================
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        document.documentElement.classList.toggle('dark', state.darkMode);
+        const icon = document.getElementById('theme-icon');
+        icon.className = state.darkMode ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon';
+
+        if (!document.getElementById('view-practice').classList.contains('hidden')) {
+          renderPracticeVisualsOnly();
+        }
+        if (state.kReview.open) {
+          drawKReviewCanvas();
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (!practiceCanvasWrapper.classList.contains('hidden')) {
+          renderPracticeVisualsOnly();
+        }
+      });
+
+      // Initialize application cleanly on 0. Grund
+      switchTab(0);
+    })();
+  </script>
+</body>
+</html>
